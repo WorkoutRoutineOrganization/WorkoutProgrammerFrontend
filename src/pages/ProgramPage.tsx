@@ -1,0 +1,118 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import type { SavedProgram, Workout } from '../api.ts'
+import { deleteProgram, getProgramWithLogs, renameProgram } from '../api.ts'
+import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
+import { ErrorText, Loading } from '../components/Status.tsx'
+import { capitalize } from '../lib/format.ts'
+import { countLogged, nextWorkout } from '../lib/progress.ts'
+import { useAction } from '../lib/useAction.ts'
+import { useLoad } from '../lib/useLoad.ts'
+
+export function ProgramPage() {
+  const { id = '' } = useParams()
+  const [params, setParams] = useSearchParams()
+  const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
+  if (!data) return <Loading error={error} />
+
+  const { saved } = data
+  const next = nextWorkout(saved.program, data)
+  const chosen = Number(params.get('week'))
+  const week = saved.program.weeks[chosen - 1] ? chosen : (next?.week ?? 1)
+  const path = (week: number, day: string) => `/programs/${id}/weeks/${week}/${day}`
+
+  function workoutLink(week: number, workout: Workout) {
+    const logged = countLogged(data!, week, workout)
+    const total = workout.exercises.length
+    return (
+      <Link
+        className={`button ${logged === total ? 'complete' : ''}`}
+        to={path(week, workout.day)}
+        aria-label={`Log ${capitalize(workout.day)}, ${logged} of ${total} exercises logged`}
+      >
+        {logged === 0 ? 'Log' : logged === total ? 'Logged' : `${logged} of ${total} logged`}
+      </Link>
+    )
+  }
+
+  return (
+    <>
+      <h1>{saved.name}</h1>
+      {next ? (
+        <Link className="button primary next" to={path(next.week, next.day)}>
+          Train: week {next.week}, {capitalize(next.day)}
+        </Link>
+      ) : (
+        <p>The last workout of this program is logged.</p>
+      )}
+      <ProgramWeeks
+        program={saved.program}
+        week={week}
+        onWeek={(week) => setParams({ week: `${week}` }, { replace: true })}
+        workoutAction={workoutLink}
+      />
+      <ManageProgram
+        saved={saved}
+        onRename={(name) => update((data) => ({ ...data, saved: { ...data.saved, name } }))}
+      />
+    </>
+  )
+}
+
+interface ManageProps {
+  saved: SavedProgram
+  onRename: (name: string) => void
+}
+
+function ManageProgram({ saved, onRename }: ManageProps) {
+  const [name, setName] = useState(saved.name)
+  const { isBusy, error, run } = useAction()
+  const navigate = useNavigate()
+
+  function rename(event: FormEvent) {
+    event.preventDefault()
+    run(async () => {
+      const renamed = await renameProgram(saved.id, name)
+      setName(renamed.name)
+      onRename(renamed.name)
+    })
+  }
+
+  function remove() {
+    if (!confirm(`Delete ${saved.name}? This can't be undone. Its logged sets are kept.`)) return
+    run(async () => {
+      await deleteProgram(saved.id)
+      navigate('/', { replace: true })
+    })
+  }
+
+  return (
+    <details className="manage">
+      <summary>Change this program</summary>
+      <p className="muted">
+        A saved program keeps its sets. To change them, start a new one from its settings.
+      </p>
+      <Link className="button" to={`/programs/new?from=${saved.id}`}>
+        New program from this one
+      </Link>
+      <form className="inline" onSubmit={rename}>
+        <label>
+          Program name
+          <input
+            type="text"
+            maxLength={100}
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        <button disabled={isBusy}>Rename</button>
+      </form>
+      <button type="button" className="danger" disabled={isBusy} onClick={remove}>
+        Delete program
+      </button>
+      <ErrorText>{error}</ErrorText>
+    </details>
+  )
+}

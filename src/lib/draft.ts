@@ -1,0 +1,122 @@
+import type { Day, ProgramSettings, TopSetChoice, WeekSettings } from '../api.ts'
+import { DAYS } from '../api.ts'
+import { MAX_HEAVY_REPS } from './format.ts'
+
+/** An exercise in the form for a new program. */
+export interface ExerciseDraft {
+  /** Tells exercises apart while they are edited. */
+  key: string
+  name: string
+  days: Day[]
+  reps?: number
+  /** Days that aren't selected can have one too, for when they are selected again. */
+  topSets: Partial<Record<Day, TopSetChoice>>
+}
+
+export interface Draft {
+  weeks: WeekSettings[]
+  exercises: ExerciseDraft[]
+}
+
+export const newExercise = (): ExerciseDraft => ({
+  key: Math.random().toString(36).slice(2),
+  name: '',
+  days: [],
+  topSets: {},
+})
+
+export const newDraft = (): Draft => ({
+  weeks: [{ intensity: 'moderate', volume: 'medium' }],
+  exercises: [newExercise()],
+})
+
+/** The settings to send. */
+export const toSettings = (draft: Draft): ProgramSettings => ({
+  weeks: draft.weeks,
+  exercises: draft.exercises.map(({ name, days, reps, topSets }) => ({
+    name,
+    days,
+    reps,
+    top_sets: Object.fromEntries(
+      days.flatMap((day) => (topSets[day] ? [[day, topSets[day]]] : [])),
+    ),
+  })),
+})
+
+/**
+ * Selects or clears a day. A new day without a top set starts with the choice of the
+ * closest selected day before it, or else after it.
+ */
+export function toggleDay(exercise: ExerciseDraft, day: Day): ExerciseDraft {
+  if (exercise.days.includes(day)) {
+    return { ...exercise, days: exercise.days.filter((other) => other !== day) }
+  }
+  const index = DAYS.indexOf(day)
+  const closest = [...DAYS.slice(0, index).reverse(), ...DAYS.slice(index + 1)].find((other) =>
+    exercise.days.includes(other),
+  )
+  const topSet = exercise.topSets[day] ?? (closest && exercise.topSets[closest])
+  return {
+    ...exercise,
+    days: DAYS.filter((other) => other === day || exercise.days.includes(other)),
+    topSets: { ...exercise.topSets, [day]: topSet },
+  }
+}
+
+/** Changes the reps of a top set, dropping what a volume top set can't have. */
+export const withTopSetReps = (topSet: TopSetChoice, reps?: number): TopSetChoice =>
+  reps !== undefined && reps > MAX_HEAVY_REPS
+    ? { reps, backoff_sets: topSet.backoff_sets }
+    : { ...topSet, reps }
+
+/** Settings saved by an older version, where top sets were chosen in other places. */
+interface OldSettings {
+  weeks: (WeekSettings & { top_set_reps?: number })[]
+  exercises: (ProgramSettings['exercises'][number] & {
+    top_set?: boolean
+    top_set_reps?: number
+  })[]
+}
+
+/**
+ * Starts a new program from a saved one's settings. `notes` says what couldn't be
+ * kept.
+ */
+export function copySettings(settings: ProgramSettings): { draft: Draft; notes: string[] } {
+  const old: OldSettings = settings
+  const notes: string[] = []
+
+  if (old.weeks.some((week) => week.intensity === 'max')) {
+    notes.push("Max weeks aren't planned by hand, so they are now Heavy+.")
+  }
+  const weeks = old.weeks.map(
+    ({ intensity, volume }): WeekSettings => ({
+      intensity: intensity === 'max' ? 'heavy_plus' : intensity,
+      volume,
+    }),
+  )
+
+  // The oldest programs chose the top set reps for each week. They can only be kept
+  // when every week has the same.
+  const weekReps = new Set(old.weeks.map((week) => week.top_set_reps))
+  if (weekReps.size > 1 && old.exercises.some((exercise) => exercise.top_set)) {
+    notes.push('The saved program has other top sets in each week. They are now set to auto.')
+  }
+  const everyWeekReps = weekReps.size === 1 ? [...weekReps][0] : undefined
+
+  const exercises = old.exercises.map((exercise): ExerciseDraft => {
+    const oldTopSet: TopSetChoice | undefined = exercise.top_set
+      ? { reps: exercise.top_set_reps ?? everyWeekReps }
+      : undefined
+    return {
+      ...newExercise(),
+      name: exercise.name,
+      days: exercise.days,
+      reps: exercise.reps,
+      topSets: oldTopSet
+        ? Object.fromEntries(exercise.days.map((day) => [day, oldTopSet]))
+        : (exercise.top_sets ?? {}),
+    }
+  })
+  return { draft: { weeks, exercises }, notes }
+}

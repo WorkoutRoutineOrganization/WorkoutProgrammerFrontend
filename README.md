@@ -1,2 +1,42 @@
 # WorkoutProgrammerFrontend
-frontend for the workout programmer
+The web app for [WorkoutProgrammer](https://github.com/WorkoutRoutineOrganization/WorkoutProgrammer), made with React, TypeScript and Vite. It is made for a phone in the gym first, and also works on a computer.
+
+## Run it
+You need [Node.js](https://nodejs.org) 22.12 or later, and the API from the WorkoutProgrammer repository.
+
+1. In the WorkoutProgrammer folder, start the API with `cargo run`.
+2. In this folder, run `npm install` once, and then `npm run dev`.
+3. Open http://localhost:5173.
+
+To use it on a phone on the same network, run `npm run dev -- --host` and open the "Network" address it shows. There are no accounts yet, so anyone on that network can then see and change everything.
+
+The browser only talks to this server, which passes requests under `/api` on to the API at http://127.0.0.1:3000. Set the `API_URL` environment variable if the API runs elsewhere.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app and updates it while you edit |
+| `npm test` | Runs the tests |
+| `npm run lint` | Looks for common mistakes |
+| `npm run build` | Checks the types and builds the app into `dist` |
+| `npm run preview` | Serves what was built |
+
+## What it does
+- **Programs:** create a program from weeks and exercises, look at the result, and save it. Saved programs can be renamed, deleted, or used as the start of a new one.
+- **Workouts:** log each exercise of a saved program. Sets and reps start with what is planned. After a top set, the app shows the weight and reps of the sets that follow, and counts how many were done.
+- **History:** everything logged for an exercise, in every program.
+- **Exercises:** search the exercise list and add to it.
+
+Some behaviour to know about:
+
+- **Max intensity can't be chosen.** Max weeks aren't meant to be planned by hand. They become Heavy+ when a program that has them is copied.
+- **Nothing counts as done until it is saved.** The number of sets starts at the planned one, but it still takes a tap to log it.
+- **Weights for backoff sets are rounded to 0.5 kg.** They are worked out from the logged top set.
+- **"Train" opens the workout after the last logged one**, or the last logged one if it isn't finished. Skipped workouts before it stay skipped.
+- **An unfinished new program is kept in the browser tab** until it is saved or the tab is closed.
+- **History only lists exercises that have a logged top set.** Others can be found by typing their name, because the API has no list of them.
+
+## Layout
+- `src/api.ts`: the API's types and requests
+- `src/pages`: one file for each page
+- `src/components`: the parts that pages are made of
+- `src/lib`: logic without any display, and its tests
