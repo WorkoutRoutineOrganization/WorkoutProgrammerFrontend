@@ -28,7 +28,30 @@ export interface RepRange {
   max: number
 }
 
-export interface Exercise {
+export type Muscle =
+  | 'front_delts'
+  | 'side_delts'
+  | 'rear_delts'
+  | 'chest'
+  | 'upper_back'
+  | 'lats'
+  | 'biceps'
+  | 'triceps'
+  | 'abs'
+  | 'lower_back'
+  | 'glutes'
+  | 'quads'
+  | 'hamstrings'
+  | 'adductors'
+  | 'calves'
+
+export interface Muscles {
+  direct_muscles: Muscle[]
+  /** Those that only assist. */
+  indirect_muscles: Muscle[]
+}
+
+export interface Exercise extends Muscles {
   name: string
   goal: Goal
   rep_range: RepRange
@@ -102,6 +125,34 @@ export interface ProgramSummary {
 export interface SavedProgram extends ProgramSummary {
   settings: ProgramSettings
   program: Program
+}
+
+/** Numbers of sets. One set can train several qualities. */
+export interface SetCounts {
+  sets: number
+  max_strength: number
+  max_power: number
+  hypertrophy: number
+  other: number
+}
+
+/** What one week trains. */
+export interface Coverage {
+  total: SetCounts
+  /** Sets count as half for muscles that only assist. */
+  muscles: Record<Muscle, SetCounts>
+}
+
+export interface WeeksCoverage {
+  weeks: Coverage[]
+  /** Exercises that have no muscles in the exercise list. */
+  not_counted: string[]
+}
+
+export interface ProgramCoverage {
+  planned: WeeksCoverage
+  /** Only the logged sets. */
+  done: WeeksCoverage
 }
 
 /** Where a set is in a program. `week` counts from 1. */
@@ -196,10 +247,21 @@ export const addExercise = (exercise: {
   goal: Goal
   min_reps?: number
   max_reps?: number
-}) => request<Exercise>('POST', '/api/exercises', exercise)
+} & Muscles) => request<Exercise>('POST', '/api/exercises', exercise)
+
+/** Replaces the muscles of an exercise in the list. */
+export const setMuscles = (name: string, { direct_muscles, indirect_muscles }: Muscles) =>
+  request<Exercise>('PATCH', '/api/exercises', { name, direct_muscles, indirect_muscles })
 
 export const createProgram = (settings: ProgramSettings) =>
   request<Program>('POST', '/api/program', settings)
+
+/** What a program would train, without saving it. */
+export const coverProgram = (settings: ProgramSettings) =>
+  request<WeeksCoverage>('POST', '/api/program/coverage', settings)
+
+export const getProgramCoverage = (id: string) =>
+  request<ProgramCoverage>('GET', `/api/programs/${id}/coverage`)
 
 export const listPrograms = () => request<ProgramSummary[]>('GET', '/api/programs')
 

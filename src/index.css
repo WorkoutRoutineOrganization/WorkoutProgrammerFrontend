@@ -701,3 +701,255 @@ form .fields input::placeholder {
     transition: border-color 0.15s;
   }
 }
+
+/* What a program trains. More sets are darker in light mode and brighter in dark mode. */
+
+.shade-0 {
+  --shade: light-dark(#e3e7ea, #2b3239);
+  --on-shade: var(--muted);
+}
+
+.shade-1 {
+  --shade: light-dark(#84b9f3, #1757ac);
+  --on-shade: light-dark(#0b0b0b, #ffffff);
+}
+
+.shade-2 {
+  --shade: light-dark(#2370cd, #338ced);
+  --on-shade: light-dark(#ffffff, #0b0b0b);
+}
+
+.shade-3 {
+  --shade: light-dark(#0e3d7e, #b6d5f8);
+  --on-shade: light-dark(#ffffff, #0b0b0b);
+}
+
+.coverage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.coverage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.coverage-filters:empty {
+  display: none;
+}
+
+.coverage-filters select {
+  width: auto;
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.segments button {
+  padding: 0.4rem 0.75rem;
+}
+
+.segments [aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.coverage-diagrams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.body-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.body-map figure {
+  margin: 0;
+  text-align: center;
+}
+
+.body-map svg {
+  display: block;
+  width: 100%;
+  max-height: 24rem;
+}
+
+.body-map path {
+  stroke: var(--surface);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.body-map .body {
+  fill: light-dark(#f0f2f4, #232a30);
+}
+
+.body-map .muscle {
+  fill: var(--shade);
+  cursor: pointer;
+}
+
+.body-map .chosen {
+  stroke: var(--ink);
+}
+
+.readout {
+  min-height: 1.5rem;
+  margin: 0.5rem 0;
+  text-align: center;
+}
+
+.shades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  list-style: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  background: var(--shade);
+}
+
+.coverage table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.coverage caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+}
+
+.coverage :is(th, td) {
+  padding: 1px;
+  text-align: center;
+  font-weight: 400;
+}
+
+.coverage thead th {
+  vertical-align: bottom;
+  line-height: 1.15;
+  padding-bottom: 0.3rem;
+  color: var(--muted);
+}
+
+.coverage tr > th:first-child {
+  text-align: left;
+}
+
+.coverage thead .current,
+.coverage tr.current > th {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cell {
+  display: block;
+  padding: 0.2rem 0.1rem;
+  border-radius: 4px;
+  background: var(--shade);
+  color: var(--on-shade);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-bars {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bars {
+  display: flex;
+  gap: 2px;
+}
+
+.bars button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 4rem;
+  display: grid;
+  grid-template-rows: auto 4rem auto;
+  place-items: stretch;
+  place-content: stretch;
+  gap: 2px;
+  padding: 2px;
+  border-color: transparent;
+  background: none;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.bars [aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+.track {
+  position: relative;
+  grid-row: 2;
+  border-bottom: 1px solid var(--control-line);
+}
+
+.bar {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: 1.5rem;
+  margin: 0 auto;
+  border-radius: 4px 4px 0 0;
+  background: light-dark(#2370cd, #338ced);
+}
+
+.bar.pale {
+  background: light-dark(#ccd2d8, #3d4751);
+}
+
+.coverage details ul {
+  padding-left: 1.2rem;
+}
+
+.list .wide {
+  flex-basis: 100%;
+}
+
+.muscles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 48rem) {
+  .coverage-diagrams {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* Done and planned sets next to each other are wide. */
+@media (max-width: 30rem) {
+  .coverage table {
+    font-size: 0.8rem;
+  }
+
+  .coverage thead th {
+    font-size: 0.75rem;
+  }
+}

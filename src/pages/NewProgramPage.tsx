@@ -5,6 +5,7 @@ import type { Intensity, Program, ProgramSettings, Volume, WeekSettings } from '
 import { createProgram, getProgram, saveProgram } from '../api.ts'
 import { ExerciseEditor } from '../components/ExerciseEditor.tsx'
 import { Plates } from '../components/IntensityLabel.tsx'
+import { LiveCoverage } from '../components/LiveCoverage.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import type { Draft } from '../lib/draft.ts'
@@ -178,6 +179,7 @@ function ProgramForm({ draftKey, start, notes }: FormProps) {
         </fieldset>
       </form>
       <ErrorText>{error}</ErrorText>
+      <LiveCoverage settings={toSettings(draft)} />
       {preview && <Preview {...preview} onSaved={() => forgetDraft(draftKey)} />}
     </>
   )

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Goal } from '../api.ts'
-import { addExercise, searchExercises } from '../api.ts'
+import type { Exercise, Goal, Muscle, Muscles } from '../api.ts'
+import { addExercise, searchExercises, setMuscles } from '../api.ts'
+import { MusclePicker } from '../components/MusclePicker.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
+import { MUSCLE_NAMES } from '../lib/coverage.ts'
 import { rangeText } from '../lib/format.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useLoad } from '../lib/useLoad.ts'
@@ -14,6 +16,8 @@ const GOALS: Record<Goal, { name: string; reps: string }> = {
   bodybuilding: { name: 'Bodybuilding', reps: '8–20' },
 }
 
+const NO_MUSCLES: Muscles = { direct_muscles: [], indirect_muscles: [] }
+
 /** The most exercises that the API returns for one search. */
 const SEARCH_LIMIT = 20
 
@@ -22,7 +26,7 @@ export function ExercisesPage() {
   // What is searched for, which follows the text once typing pauses.
   const [search, setSearch] = useState('')
   const [added, setAdded] = useState(0)
-  const { data: exercises, error } = useLoad(`${added} ${search}`, () => searchExercises(search))
+  const { data: exercises, error, update } = useLoad(`${added} ${search}`, () => searchExercises(search))
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text), 150)
@@ -51,12 +55,13 @@ export function ExercisesPage() {
         <>
           <ul className="list">
             {exercises.map((exercise) => (
-              <li key={exercise.name}>
-                <strong>{exercise.name}</strong>
-                <span className="muted">
-                  {GOALS[exercise.goal].name}, {rangeText(exercise.rep_range)} reps
-                </span>
-              </li>
+              <ListedExercise
+                key={exercise.name}
+                exercise={exercise}
+                onChange={(changed) =>
+                  update((all) => all.map((other) => (other === exercise ? changed : other)))
+                }
+              />
             ))}
           </ul>
           {exercises.length === SEARCH_LIMIT && (
@@ -68,11 +73,72 @@ export function ExercisesPage() {
   )
 }
 
+const names = (muscles: Muscle[]) => muscles.map((muscle) => MUSCLE_NAMES[muscle]).join(', ')
+
+interface ListedProps {
+  exercise: Exercise
+  onChange: (exercise: Exercise) => void
+}
+
+function ListedExercise({ exercise, onChange }: ListedProps) {
+  const { direct_muscles: direct, indirect_muscles: indirect } = exercise
+  // The muscles being chosen, while they are being changed.
+  const [draft, setDraft] = useState<Muscles>()
+  const { isBusy, error, run } = useAction()
+
+  function save(event: FormEvent) {
+    event.preventDefault()
+    run(async () => {
+      onChange(await setMuscles(exercise.name, draft!))
+      setDraft(undefined)
+    })
+  }
+
+  return (
+    <li>
+      <strong>{exercise.name}</strong>
+      <span className="muted">
+        {GOALS[exercise.goal].name}, {rangeText(exercise.rep_range)} reps
+      </span>
+      {draft ? (
+        <form className="wide" onSubmit={save}>
+          <MusclePicker muscles={draft} onChange={setDraft} />
+          <div className="buttons">
+            <button className="primary" disabled={isBusy}>
+              Save muscles
+            </button>
+            <button type="button" onClick={() => setDraft(undefined)}>
+              Cancel
+            </button>
+          </div>
+          <ErrorText>{error}</ErrorText>
+        </form>
+      ) : (
+        <div className="wide muscles">
+          <span className="muted">
+            {direct.length + indirect.length === 0 && 'No muscles chosen, so it isn’t counted.'}
+            {names(direct)}
+            {indirect.length > 0 && ` (assisting: ${names(indirect)})`}
+          </span>
+          <button
+            type="button"
+            aria-label={`Change the muscles of ${exercise.name}`}
+            onClick={() => setDraft(exercise)}
+          >
+            Change
+          </button>
+        </div>
+      )}
+    </li>
+  )
+}
+
 function AddExercise({ onAdded }: { onAdded: (name: string) => void }) {
   const [name, setName] = useState('')
   const [goal, setGoal] = useState<Goal>('general_strength')
   const [min, setMin] = useState('')
   const [max, setMax] = useState('')
+  const [muscles, setChosenMuscles] = useState(NO_MUSCLES)
   const [status, setStatus] = useState('')
   const { isBusy, error, run } = useAction()
 
@@ -85,11 +151,13 @@ function AddExercise({ onAdded }: { onAdded: (name: string) => void }) {
         goal,
         min_reps: min === '' ? undefined : Number(min),
         max_reps: max === '' ? undefined : Number(max),
+        ...muscles,
       })
       setStatus(`Added ${exercise.name}, ${rangeText(exercise.rep_range)} reps.`)
       setName('')
       setMin('')
       setMax('')
+      setChosenMuscles(NO_MUSCLES)
       onAdded(exercise.name)
     })
   }
@@ -140,6 +208,7 @@ function AddExercise({ onAdded }: { onAdded: (name: string) => void }) {
             />
           </label>
         </div>
+        <MusclePicker muscles={muscles} onChange={setChosenMuscles} />
         <button className="primary" disabled={isBusy}>
           Add to list
         </button>
