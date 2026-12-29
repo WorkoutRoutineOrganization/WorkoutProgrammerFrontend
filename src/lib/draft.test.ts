@@ -1,0 +1,76 @@
+import { expect, test } from 'vitest'
+import type { ProgramSettings } from '../api.ts'
+import { copySettings, newExercise, toSettings, toggleDay, withTopSetReps } from './draft.ts'
+
+test('a new day copies the top set of the closest day before it', () => {
+  const exercise = {
+    ...newExercise(),
+    days: ['monday' as const, 'friday' as const],
+    topSets: { monday: { reps: 1 }, friday: { reps: 5 } },
+  }
+  const changed = toggleDay(exercise, 'wednesday')
+  expect(changed.days).toEqual(['monday', 'wednesday', 'friday'])
+  expect(changed.topSets.wednesday).toEqual({ reps: 1 })
+})
+
+test('a day that is cleared keeps its top set but does not send it', () => {
+  const exercise = { ...newExercise(), days: ['monday' as const], topSets: { monday: { reps: 1 } } }
+  const cleared = toggleDay(exercise, 'monday')
+  expect(toSettings({ weeks: [], exercises: [cleared] }).exercises[0].top_sets).toEqual({})
+  expect(toggleDay(cleared, 'monday').topSets.monday).toEqual({ reps: 1 })
+})
+
+test('a volume top set drops the choices it cannot have', () => {
+  const heavy = { reps: 5, backoff_sets: 3, backoff_reps: 5, backoff_drop_percent: 0 }
+  expect(withTopSetReps(heavy, 8)).toEqual({ reps: 8, backoff_sets: 3 })
+  expect(withTopSetReps(heavy, 3)).toEqual({ ...heavy, reps: 3 })
+})
+
+test('copied settings are sent as they were', () => {
+  const settings: ProgramSettings = {
+    weeks: [{ intensity: 'heavy', volume: 'low' }],
+    exercises: [
+      { name: 'Back squat', days: ['monday'], reps: 5, top_sets: { monday: { reps: 3 } } },
+    ],
+  }
+  const { draft, notes } = copySettings(settings)
+  expect(toSettings(draft)).toEqual(settings)
+  expect(notes).toEqual([])
+})
+
+test('max weeks become Heavy+', () => {
+  const { draft, notes } = copySettings({
+    weeks: [{ intensity: 'max', volume: 'high' }],
+    exercises: [],
+  })
+  expect(draft.weeks).toEqual([{ intensity: 'heavy_plus', volume: 'high' }])
+  expect(notes).toHaveLength(1)
+})
+
+// The API refuses the fields that older versions used, so they must not be sent.
+test('one top set for all days is given to each day', () => {
+  const old = {
+    weeks: [{ intensity: 'heavy', volume: 'low' }],
+    exercises: [{ name: 'Snatch', days: ['monday', 'friday'], top_set: true, top_set_reps: 2 }],
+  } as unknown as ProgramSettings
+  expect(toSettings(copySettings(old).draft).exercises[0]).toEqual({
+    name: 'Snatch',
+    days: ['monday', 'friday'],
+    reps: undefined,
+    top_sets: { monday: { reps: 2 }, friday: { reps: 2 } },
+  })
+})
+
+test('top sets that differ by week become auto', () => {
+  const old = {
+    weeks: [
+      { intensity: 'heavy', volume: 'low', top_set_reps: 1 },
+      { intensity: 'heavy', volume: 'low', top_set_reps: 3 },
+    ],
+    exercises: [{ name: 'Snatch', days: ['monday'], top_set: true }],
+  } as unknown as ProgramSettings
+  const { draft, notes } = copySettings(old)
+  expect(draft.weeks[0]).toEqual({ intensity: 'heavy', volume: 'low' })
+  expect(draft.exercises[0].topSets).toEqual({ monday: { reps: undefined } })
+  expect(notes).toHaveLength(1)
+})
