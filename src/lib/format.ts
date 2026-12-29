@@ -39,20 +39,38 @@ export const setsText = (exercise: PlannedExercise) =>
 
 export const repsLeftText = (rpe: number) => `${plural(10 - rpe, 'rep')} left`
 
-/** How heavy the sets that aren't the top set are. */
-export function loadText(exercise: PlannedExercise): string {
+/** Rounds a weight in kg to half a kilo. */
+export const roundWeight = (weight: number) => Math.round(weight * 2) / 2
+
+/** The weight in kg at a percentage of the 1RM. */
+const percentOf = (oneRepMax: number, percent: number) => roundWeight((oneRepMax * percent) / 100)
+
+/** A percentage of the 1RM, with the weight if the 1RM is known. */
+export const percentText = (percent: number, oneRepMax?: number) =>
+  oneRepMax === undefined
+    ? `${percent}% of 1RM`
+    : `${percentOf(oneRepMax, percent)} kg (${percent}% of 1RM)`
+
+/** How heavy the sets that aren't the top set are, in kg too if the 1RM is known. */
+export function loadText(exercise: PlannedExercise, oneRepMax?: number): string {
   const percent = exercise.percent_of_one_rep_max
-  const effort = percent === null ? '1–3 reps left' : `${percent}% of 1RM`
+  const effort = percent === null ? '1–3 reps left' : percentText(percent, oneRepMax)
   const drop = exercise.top_set?.backoff_drop_percent ?? null
   if (isVolumeTopSet(exercise)) return 'same weight as the top set'
   if (drop === null) return effort
   const weight = drop === 0 ? 'same weight as' : `${drop}% lighter than`
-  return `${weight} the top set${percent === null ? `, ${effort}` : ''}`
+  const top = exercise.top_set?.percent_of_one_rep_max
+  // Worked out from the top set's weight, like after logging it.
+  const kilos =
+    oneRepMax === undefined || top === undefined || drop === 0
+      ? ''
+      : ` (about ${lighterWeight(percentOf(oneRepMax, top), drop)} kg)`
+  return `${weight} the top set${kilos}${percent === null ? `, ${effort}` : ''}`
 }
 
 /** The weight for sets that are lighter than a top set of `weight`, to half a kilo. */
 export const lighterWeight = (weight: number, dropPercent: number) =>
-  dropPercent === 0 ? weight : Math.round(weight * (1 - dropPercent / 100) * 2) / 2
+  dropPercent === 0 ? weight : roundWeight(weight * (1 - dropPercent / 100))
 
 /** Reads a number typed with a decimal point or comma. */
 export function parseNumber(text: string): number | undefined {

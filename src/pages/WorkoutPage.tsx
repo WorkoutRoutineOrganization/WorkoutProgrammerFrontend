@@ -1,20 +1,24 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import type { PlannedPlace, ProgramWithLogs, Workout } from '../api.ts'
+import type { OneRepMax, PlannedPlace, ProgramWithLogs, Workout } from '../api.ts'
 import { getProgramWithLogs } from '../api.ts'
 import { IntensityLabel } from '../components/IntensityLabel.tsx'
+import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { PlannedSets } from '../components/PlannedSets.tsx'
 import { RegularSetsCard } from '../components/RegularSetsCard.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import { TopSetCard } from '../components/TopSetCard.tsx'
 import { capitalize, today } from '../lib/format.ts'
+import { findMax, liftsWithPercents } from '../lib/oneRepMax.ts'
 import { countLogged, findLog } from '../lib/progress.ts'
 import { useLoad } from '../lib/useLoad.ts'
+import { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 
 /** One workout of a saved program, where its sets are logged. */
 export function WorkoutPage() {
   const { id = '', week = '', day = '' } = useParams()
   const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
+  const maxes = useOneRepMaxes()
   if (!data) return <Loading error={error} />
 
   const number = Number(week)
@@ -34,7 +38,18 @@ export function WorkoutPage() {
       <p>
         <IntensityLabel {...settings} />
       </p>
-      <WorkoutLogs key={`${week} ${day}`} data={data} week={number} workout={workout} update={update} />
+      <OneRepMaxes
+        exercises={liftsWithPercents({ weeks: [{ ...settings, workouts: [workout] }] })}
+        loaded={maxes}
+      />
+      <WorkoutLogs
+        key={`${week} ${day}`}
+        data={data}
+        week={number}
+        workout={workout}
+        maxes={maxes.data}
+        update={update}
+      />
       <p role="status" className="progress">
         {logged} of {workout.exercises.length} exercises logged
       </p>
@@ -49,6 +64,7 @@ interface LogsProps {
   data: ProgramWithLogs
   week: number
   workout: Workout
+  maxes?: OneRepMax[]
   update: (change: (data: ProgramWithLogs) => ProgramWithLogs) => void
 }
 
@@ -58,7 +74,7 @@ const withLog = <T extends { id: number }>(logs: T[], log: T) => [
   log,
 ]
 
-function WorkoutLogs({ data, week, workout, update }: LogsProps) {
+function WorkoutLogs({ data, week, workout, maxes, update }: LogsProps) {
   const { day } = workout
   const { saved, topSets, regularSets } = data
   const [date, setDate] = useState(() => {
@@ -88,7 +104,7 @@ function WorkoutLogs({ data, week, workout, update }: LogsProps) {
         return (
           <article key={exercise.name} className="card">
             <h2>{exercise.name}</h2>
-            <PlannedSets exercise={exercise} />
+            <PlannedSets exercise={exercise} oneRepMax={findMax(maxes, exercise.name)} />
             {exercise.top_set ? (
               <TopSetCard
                 {...shared}

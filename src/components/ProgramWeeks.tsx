@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { Program, Workout } from '../api.ts'
+import type { OneRepMax, Program, Workout } from '../api.ts'
 import { capitalize } from '../lib/format.ts'
+import { findMax } from '../lib/oneRepMax.ts'
 import { IntensityLabel, Plates } from './IntensityLabel.tsx'
 import { PlannedSets } from './PlannedSets.tsx'
 
@@ -9,12 +10,14 @@ interface Props {
   /** The week to show, counted from 1. */
   week: number
   onWeek: (week: number) => void
+  /** The 1RMs that were entered, to show weights in kg. */
+  maxes?: OneRepMax[]
   /** Something to show with each workout, such as a link to log it. */
   workoutAction?: (week: number, workout: Workout) => ReactNode
 }
 
 /** One week of a program at a time, with buttons for the others. */
-export function ProgramWeeks({ program, week, onWeek, workoutAction }: Props) {
+export function ProgramWeeks({ program, week, onWeek, maxes, workoutAction }: Props) {
   const shown = program.weeks[week - 1]
   return (
     <section aria-label="Weeks">
@@ -44,7 +47,7 @@ export function ProgramWeeks({ program, week, onWeek, workoutAction }: Props) {
             {workout.exercises.map((exercise) => (
               <div key={exercise.name}>
                 <h4>{exercise.name}</h4>
-                <PlannedSets exercise={exercise} />
+                <PlannedSets exercise={exercise} oneRepMax={findMax(maxes, exercise.name)} />
               </div>
             ))}
           </article>

@@ -13,6 +13,7 @@ import { INTENSITY_NAMES, capitalize } from '../lib/format.ts'
 import { forgetDraft, keepDraft, keptDraft } from '../lib/keptDraft.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useLoad } from '../lib/useLoad.ts'
+import { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 
 const MAX_WEEKS = 52
 
@@ -190,6 +191,7 @@ interface PreviewProps {
 
 function Preview({ program, settings, onSaved }: PreviewProps) {
   const [week, setWeek] = useState(1)
+  const { data: maxes } = useOneRepMaxes()
   const [name, setName] = useState('')
   const { isBusy, error, run } = useAction()
   const navigate = useNavigate()
@@ -228,7 +230,7 @@ function Preview({ program, settings, onSaved }: PreviewProps) {
         </button>
         <ErrorText>{error}</ErrorText>
       </form>
-      <ProgramWeeks program={program} week={week} onWeek={setWeek} />
+      <ProgramWeeks program={program} week={week} onWeek={setWeek} maxes={maxes} />
     </div>
   )
 }

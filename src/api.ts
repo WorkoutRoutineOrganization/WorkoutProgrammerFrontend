@@ -153,6 +153,13 @@ export interface NewRegularSetLog extends PlannedPlace {
   last_set_rpe?: number
 }
 
+/** The most a user can lift once in an exercise, as they entered it. */
+export interface OneRepMax {
+  exercise: string
+  weight_kg: number
+  updated_at: string
+}
+
 const SERVER_LOST = "Couldn't reach the server. Check that it is running."
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -243,6 +250,14 @@ export const listRegularSets = (exercise: string) =>
 export const listTopSetExercises = () => request<string[]>('GET', '/api/top-sets/exercises')
 
 export const deleteTopSet = (id: number) => request<void>('DELETE', `/api/top-sets/${id}`)
+
+export const listOneRepMaxes = () => request<OneRepMax[]>('GET', '/api/one-rep-maxes')
+
+export const setOneRepMax = (exercise: string, weight_kg: number) =>
+  request<OneRepMax>('PUT', '/api/one-rep-maxes', { exercise, weight_kg })
+
+export const deleteOneRepMax = (exercise: string) =>
+  request<void>('DELETE', `/api/one-rep-maxes${query('exercise', exercise)}`)
 
 export const deleteRegularSets = (id: number) =>
   request<void>('DELETE', `/api/regular-sets/${id}`)

@@ -3,17 +3,21 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { SavedProgram, Workout } from '../api.ts'
 import { deleteProgram, getProgramWithLogs, renameProgram } from '../api.ts'
+import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import { capitalize } from '../lib/format.ts'
+import { liftsWithPercents } from '../lib/oneRepMax.ts'
 import { countLogged, nextWorkout } from '../lib/progress.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useLoad } from '../lib/useLoad.ts'
+import { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 
 export function ProgramPage() {
   const { id = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
+  const maxes = useOneRepMaxes()
   if (!data) return <Loading error={error} />
 
   const { saved } = data
@@ -46,10 +50,12 @@ export function ProgramPage() {
       ) : (
         <p>The last workout of this program is logged.</p>
       )}
+      <OneRepMaxes exercises={liftsWithPercents(saved.program)} loaded={maxes} />
       <ProgramWeeks
         program={saved.program}
         week={week}
         onWeek={(week) => setParams({ week: `${week}` }, { replace: true })}
+        maxes={maxes.data}
         workoutAction={workoutLink}
       />
       <ManageProgram
