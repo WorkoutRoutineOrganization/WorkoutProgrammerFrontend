@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+/dist/
+/dist-ssr/
+
+# Tool caches
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+.eslintcache
+
+# Test output (Vitest coverage, Playwright)
+/coverage/
+/test-results/
+/playwright-report/
+
+# Local settings and secrets. Commit .env.example to show which variables exist.
+.env
+.env.*
+!.env.example
+*.local
+
+# Log files. There is deliberately no "logs" rule: it would also hide source
+# folders such as src/logs, and this app is about training logs.
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+
+# Operating systems
+.DS_Store
+Thumbs.db
