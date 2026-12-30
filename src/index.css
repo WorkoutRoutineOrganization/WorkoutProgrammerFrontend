@@ -593,6 +593,14 @@ h2 .intensity {
   margin-top: 2rem;
 }
 
+.one-rep-maxes {
+  margin-top: 0.75rem;
+}
+
+.one-rep-maxes .buttons {
+  align-items: center;
+}
+
 /* Workout */
 
 .back::before {

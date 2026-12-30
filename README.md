@@ -23,6 +23,7 @@ The browser only talks to this server, which passes requests under `/api` on to 
 ## What it does
 - **Programs:** create a program from weeks and exercises, look at the result, and save it. Saved programs can be renamed, deleted, or used as the start of a new one.
 - **Workouts:** log each exercise of a saved program. Sets and reps start with what is planned. After a top set, the app shows the weight and reps of the sets that follow, and counts how many were done.
+- **Kilos:** enter a 1RM for each lift in a saved program, and its percentages are shown as weights too.
 - **History:** everything logged for an exercise, in every program.
 - **Exercises:** search the exercise list and add to it.
 
@@ -31,6 +32,8 @@ Some behaviour to know about:
 - **Max intensity can't be chosen.** Max weeks aren't meant to be planned by hand. They become Heavy+ when a program that has them is copied.
 - **Nothing counts as done until it is saved.** The number of sets starts at the planned one, but it still takes a tap to log it.
 - **Weights for backoff sets are rounded to 0.5 kg.** They are worked out from the logged top set.
+- **1RMs belong to the exercise, not the program.** They are the same in every program. Changing one changes the kilos shown for every week, but not what was logged.
+- **Kilos are worked out when shown, rounded to 0.5 kg.** Sets that only go by reps left have no percentage, and so no kilos. After a top set, the weight of backoff sets follows what was logged instead of the 1RM.
 - **"Train" opens the workout after the last logged one**, or the last logged one if it isn't finished. Skipped workouts before it stay skipped.
 - **An unfinished new program is kept in the browser tab** until it is saved or the tab is closed.
 - **History only lists exercises that have a logged top set.** Others can be found by typing their name, because the API has no list of them.

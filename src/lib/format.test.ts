@@ -45,6 +45,19 @@ test('backoff sets are lighter than the top set, and dropsets are not', () => {
   expect(setsText(exercise({ top_set: topSet(8, 0), reps: 5 }))).toBe('4+ × 5')
 })
 
+test('a known 1RM adds the weight', () => {
+  expect(loadText(exercise({}), 150)).toBe('126 kg (84% of 1RM)')
+  const heavy = exercise({ top_set: topSet(1, 10) })
+  // 10% below the top set's 139.5 kg, not 84% of the 1RM.
+  expect(loadText(heavy, 150)).toBe('10% lighter than the top set (about 125.5 kg)')
+  const flexible = { ...heavy, reps: null, percent_of_one_rep_max: null }
+  expect(loadText(flexible, 150)).toBe(
+    '10% lighter than the top set (about 125.5 kg), 1–3 reps left',
+  )
+  expect(loadText({ ...flexible, top_set: null }, 150)).toBe('1–3 reps left')
+  expect(loadText(exercise({ top_set: topSet(1, 0) }), 150)).toBe('same weight as the top set')
+})
+
 test('backoff weights are rounded to half a kilo', () => {
   expect(lighterWeight(142.5, 10)).toBe(128.5)
   expect(lighterWeight(101.25, 0)).toBe(101.25)
