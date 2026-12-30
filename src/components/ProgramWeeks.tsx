@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { OneRepMax, Program, Workout } from '../api.ts'
+import { blockText } from '../lib/emerging.ts'
 import { capitalize } from '../lib/format.ts'
 import { findMax } from '../lib/oneRepMax.ts'
 import { IntensityLabel, Plates } from './IntensityLabel.tsx'
@@ -22,7 +23,7 @@ export function ProgramWeeks({ program, week, onWeek, maxes, workoutAction }: Pr
   return (
     <section aria-label="Weeks">
       <div className="week-tabs" role="group" aria-label="Choose a week">
-        {program.weeks.map(({ intensity }, index) => (
+        {program.weeks.map(({ intensity, block }, index) => (
           <button
             key={index}
             type="button"
@@ -30,6 +31,7 @@ export function ProgramWeeks({ program, week, onWeek, maxes, workoutAction }: Pr
             onClick={() => onWeek(index + 1)}
           >
             Week {index + 1}
+            {block?.phase === 'easier' && ' easier'}
             <Plates intensity={intensity} />
           </button>
         ))}
@@ -37,6 +39,7 @@ export function ProgramWeeks({ program, week, onWeek, maxes, workoutAction }: Pr
       <h2>
         Week {week} <IntensityLabel {...shown} />
       </h2>
+      {shown.block && <p className="muted block">{blockText(shown.block)}</p>}
       <div className="workouts">
         {shown.workouts.map((workout) => (
           <article key={workout.day} className="card">

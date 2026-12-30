@@ -24,6 +24,7 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **Programs:** create a program from weeks and exercises, look at the result, and save it. Saved programs can be renamed, deleted, or used as the start of a new one.
 - **Workouts:** log each exercise of a saved program. Sets and reps start with what is planned. After a top set, the app shows the weight and reps of the sets that follow, and counts how many were done.
 - **Kilos:** enter a 1RM for each lift in a saved program, and its percentages are shown as weights too. Choose the smallest weight step you can load, and they are rounded to it.
+- **Emerging strategies:** instead of planning every week, repeat one until your lifts stop going up. The program page shows the estimated 1RMs and suggests when to repeat the week, take an easier one, or start a new block. Nothing is added until you tap it.
 - **History:** everything logged for an exercise, in every program.
 - **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power or hypertrophy. They change while a program is being made. A saved program can also show only the logged sets.
 - **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
@@ -35,6 +36,8 @@ Some behaviour to know about:
 - **The smallest weight step applies to every exercise and program.** It starts at 0.5 kg. Weights you type in are never rounded.
 - **1RMs belong to the exercise, not the program.** They are the same in every program. Changing one changes the kilos shown for every week, but not what was logged.
 - **Kilos are worked out when shown.** Sets that only go by reps left have no percentage, and so no kilos. After a top set, the weight of backoff sets follows what was logged instead of the 1RM.
+- **Estimated 1RMs never replace the ones you entered.** A button next to each field fills in the estimate, and it still has to be saved.
+- **How weeks are decided is chosen once.** A saved program keeps its method. A new program made from it can use the other one.
 - **"Train" opens the workout after the last logged one**, or the last logged one if it isn't finished. Skipped workouts before it stay skipped.
 - **An unfinished new program is kept in the browser tab** until it is saved or the tab is closed.
 - **History only lists exercises that have a logged top set.** Others can be found by typing their name, because the API has no list of them.

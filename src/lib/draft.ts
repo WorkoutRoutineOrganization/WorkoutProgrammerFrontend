@@ -1,4 +1,4 @@
-import type { Day, ProgramSettings, TopSetChoice, WeekSettings } from '../api.ts'
+import type { Day, Intensity, Method, ProgramSettings, TopSetChoice, WeekSettings } from '../api.ts'
 import { DAYS } from '../api.ts'
 import { MAX_HEAVY_REPS } from './format.ts'
 
@@ -14,6 +14,8 @@ export interface ExerciseDraft {
 }
 
 export interface Draft {
+  method: Method
+  /** Emerging strategies uses only the first. */
   weeks: WeekSettings[]
   exercises: ExerciseDraft[]
 }
@@ -26,13 +28,36 @@ export const newExercise = (): ExerciseDraft => ({
 })
 
 export const newDraft = (): Draft => ({
+  method: 'planned_weeks',
   weeks: [{ intensity: 'moderate', volume: 'medium' }],
   exercises: [newExercise()],
 })
 
+/** The intensities with top sets, which emerging strategies follows. */
+export const FOLLOWED_INTENSITIES: Intensity[] = [
+  'moderate',
+  'moderate_plus',
+  'heavy',
+  'heavy_plus',
+]
+
+/**
+ * Changes how weeks are decided. The other weeks stay in the draft, for when it is
+ * changed back.
+ */
+export function withMethod(draft: Draft, method: Method): Draft {
+  const [week] = draft.weeks
+  if (method === 'planned_weeks' || FOLLOWED_INTENSITIES.includes(week.intensity)) {
+    return { ...draft, method }
+  }
+  return { ...draft, method, weeks: draft.weeks.with(0, { ...week, intensity: 'moderate' }) }
+}
+
 /** The settings to send. */
 export const toSettings = (draft: Draft): ProgramSettings => ({
-  weeks: draft.weeks,
+  ...(draft.method === 'emerging_strategies'
+    ? { method: draft.method, weeks: draft.weeks.slice(0, 1) }
+    : { weeks: draft.weeks }),
   exercises: draft.exercises.map(({ name, days, reps, topSets }) => ({
     name,
     days,
@@ -89,12 +114,10 @@ export function copySettings(settings: ProgramSettings): { draft: Draft; notes: 
   if (old.weeks.some((week) => week.intensity === 'max')) {
     notes.push("Max weeks aren't planned by hand, so they are now Heavy+.")
   }
-  const weeks = old.weeks.map(
-    ({ intensity, volume }): WeekSettings => ({
-      intensity: intensity === 'max' ? 'heavy_plus' : intensity,
-      volume,
-    }),
-  )
+  const weeks = old.weeks.map(({ intensity, volume }): WeekSettings => ({
+    intensity: intensity === 'max' ? 'heavy_plus' : intensity,
+    volume,
+  }))
 
   // The oldest programs chose the top set reps for each week. They can only be kept
   // when every week has the same.
@@ -118,5 +141,5 @@ export function copySettings(settings: ProgramSettings): { draft: Draft; notes: 
         : (exercise.top_sets ?? {}),
     }
   })
-  return { draft: { weeks, exercises }, notes }
+  return { draft: { method: settings.method ?? 'planned_weeks', weeks, exercises }, notes }
 }

@@ -10,6 +10,7 @@ import {
   repsText,
   setsAfterName,
 } from '../lib/format.ts'
+import { estimateText } from '../lib/logText.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useWeightIncrement } from '../lib/weightIncrement.ts'
 import { EarlierLog } from './EarlierLog.tsx'
@@ -63,6 +64,7 @@ export function TopSetCard({ programId, place, exercise, date, log, onLog }: Pro
             Edit
           </button>
         </p>
+        <p className="muted">{estimateText(log)}</p>
         <SetsAfter exercise={exercise} log={log} onLog={onLog} />
       </>
     )
