@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { SavedProgram, Workout } from '../api.ts'
-import { deleteProgram, getProgramWithLogs, renameProgram } from '../api.ts'
+import { deleteProgram, getProgramCoverage, getProgramWithLogs, renameProgram } from '../api.ts'
+import { CoveragePanel } from '../components/CoveragePanel.tsx'
 import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
@@ -18,6 +19,7 @@ export function ProgramPage() {
   const [params, setParams] = useSearchParams()
   const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
   const maxes = useOneRepMaxes()
+  const coverage = useLoad(id, () => getProgramCoverage(id))
   if (!data) return <Loading error={error} />
 
   const { saved } = data
@@ -58,6 +60,8 @@ export function ProgramPage() {
         maxes={maxes.data}
         workoutAction={workoutLink}
       />
+      <h2>What it trains</h2>
+      {coverage.data ? <CoveragePanel {...coverage.data} /> : <Loading error={coverage.error} />}
       <ManageProgram
         saved={saved}
         onRename={(name) => update((data) => ({ ...data, saved: { ...data.saved, name } }))}

@@ -25,7 +25,8 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **Workouts:** log each exercise of a saved program. Sets and reps start with what is planned. After a top set, the app shows the weight and reps of the sets that follow, and counts how many were done.
 - **Kilos:** enter a 1RM for each lift in a saved program, and its percentages are shown as weights too.
 - **History:** everything logged for an exercise, in every program.
-- **Exercises:** search the exercise list and add to it.
+- **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power or hypertrophy. They change while a program is being made. A saved program can also show only the logged sets.
+- **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
 
 Some behaviour to know about:
 
