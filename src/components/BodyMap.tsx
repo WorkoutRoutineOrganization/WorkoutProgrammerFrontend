@@ -67,7 +67,7 @@ export function BodyMap({ muscles, quality, chosen, onChoose }: Props) {
         <path key={index} d={path} className="body" />
       ),
     )
-  // The table next to it has the same numbers as text.
+  // The table below it has the same numbers as text.
   return (
     <div className="body-map" aria-hidden="true">
       {[

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Coverage, Muscle, SetCounts, WeeksCoverage } from '../api.ts'
-import { MUSCLES, averageWeek, setsNumber, shade, untrained, weeksWithSets } from './coverage.ts'
+import { MUSCLES, averageWeek, ringStep, setsNumber, shade, untrained, weeksWithSets } from './coverage.ts'
 
 const counts = (sets: number): SetCounts => ({
   sets,
@@ -31,4 +31,10 @@ test('averages only the chosen weeks', () => {
 test('shades follow the number of sets', () => {
   expect([0, 0.5, 4.5, 5, 9.5, 10].map(shade)).toEqual([0, 1, 1, 2, 2, 3])
   expect([4, 2.5, 10 / 3].map(setsNumber)).toEqual(['4', '2.5', '3.3'])
+})
+
+test('the rings of a chart fit the highest number', () => {
+  expect([0, 2, 6.5, 8, 23.8, 230].map((highest) => ringStep(highest, 4))).toEqual([
+    0.5, 0.5, 2, 2, 10, 58,
+  ])
 })

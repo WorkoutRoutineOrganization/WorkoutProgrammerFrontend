@@ -828,6 +828,81 @@ form .fields input::placeholder {
   background: var(--shade);
 }
 
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.radar text {
+  fill: var(--ink);
+  font-size: 11px;
+}
+
+.radar .scale {
+  fill: var(--muted);
+  font-size: 9px;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.radar :is(.ring, .axis) {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.75;
+}
+
+.radar .shape {
+  fill: light-dark(#2370cd, #338ced);
+  fill-opacity: 0.2;
+  stroke: light-dark(#2370cd, #338ced);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar .plan {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+
+.radar .dot {
+  fill: light-dark(#2370cd, #338ced);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.radar .hit {
+  fill: transparent;
+}
+
+.radar g {
+  cursor: pointer;
+}
+
+.radar .chosen text {
+  font-weight: 700;
+}
+
+.radar + .shades {
+  margin-bottom: 0.75rem;
+}
+
+.line {
+  display: inline-block;
+  width: 1.4rem;
+  vertical-align: middle;
+  border-top: 2px solid light-dark(#2370cd, #338ced);
+}
+
+.line.dashed {
+  border-top: 2px dashed var(--muted);
+}
+
 .coverage table {
   width: 100%;
   border-collapse: collapse;

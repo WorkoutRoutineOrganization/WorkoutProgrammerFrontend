@@ -18,6 +18,11 @@ export const MUSCLE_NAMES: Record<Muscle, string> = {
   adductors: 'Adductors',
   calves: 'Calves',
 }
+/** Names that fit around a chart on a phone. */
+export const SHORT_MUSCLE_NAMES: Record<Muscle, string> = {
+  ...MUSCLE_NAMES,
+  upper_back: 'Upper back',
+}
 export const MUSCLES = Object.keys(MUSCLE_NAMES) as Muscle[]
 
 export type Quality = keyof SetCounts
@@ -33,6 +38,11 @@ export const QUALITIES = Object.keys(QUALITY_NAMES) as ShownQuality[]
 /** How dark a number of weekly sets is shown, from 0 for none to 3. */
 export const shade = (sets: number) => (sets === 0 ? 0 : sets < 5 ? 1 : sets < 10 ? 2 : 3)
 export const SHADE_NAMES = ['None', 'Under 5', '5 to under 10', '10 or more']
+
+/** The sets between two rings of a chart with this many rings, so that `highest` fits. */
+export const ringStep = (highest: number, rings: number) =>
+  [0.5, 1, 2, 2.5, 5, 10, 15, 20, 25, 50].find((step) => step * rings >= highest) ??
+  Math.ceil(highest / rings)
 
 /** A number of sets with at most one decimal. */
 export const setsNumber = (sets: number) => `${Math.round(sets * 10) / 10}`

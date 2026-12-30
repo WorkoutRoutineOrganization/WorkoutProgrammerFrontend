@@ -16,6 +16,7 @@ import {
 } from '../lib/coverage.ts'
 import { plural } from '../lib/format.ts'
 import { BodyMap } from './BodyMap.tsx'
+import { MuscleRadar } from './MuscleRadar.tsx'
 
 interface Props {
   planned: WeeksCoverage
@@ -131,38 +132,65 @@ export function CoveragePanel({ planned, done }: Props) {
                 ))}
               </ul>
             </div>
-            <table>
-              <caption>Sets a week for each muscle{isDone && ', done / planned'}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Muscle</th>
-                  {QUALITIES.map((name) => (
-                    <th key={name} scope="col" className={name === quality ? 'current' : ''}>
-                      {QUALITY_NAMES[name]}
-                    </th>
+            <div>
+              <h3>Sets a week for each muscle</h3>
+              <MuscleRadar
+                shown={shown}
+                plan={plan}
+                quality={quality}
+                chosen={muscle}
+                onChoose={setMuscle}
+              />
+              {plan && (
+                <ul className="shades">
+                  <li>
+                    <span className="line" /> Done
+                  </li>
+                  <li>
+                    <span className="line dashed" /> Planned
+                  </li>
+                </ul>
+              )}
+              <p className="muted">
+                Compare how far each point is from the middle, not the size of the shape. The scale
+                changes with the quality.
+              </p>
+            </div>
+          </div>
+          <details>
+            <summary>All numbers in a table</summary>
+          <table>
+            <caption>Sets a week for each muscle{isDone && ', done / planned'}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Muscle</th>
+                {QUALITIES.map((name) => (
+                  <th key={name} scope="col" className={name === quality ? 'current' : ''}>
+                    {QUALITY_NAMES[name]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {MUSCLES.map((name) => (
+                <tr
+                  key={name}
+                  className={name === muscle ? 'current' : ''}
+                  onPointerEnter={() => setMuscle(name)}
+                >
+                  <th scope="row">{MUSCLE_NAMES[name]}</th>
+                  {QUALITIES.map((quality) => (
+                    <td key={quality}>
+                      <span className={`cell shade-${shade(shown.muscles[name][quality])}`}>
+                        {text(shown.muscles[name][quality], plan?.muscles[name][quality])}
+                      </span>
+                    </td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {MUSCLES.map((name) => (
-                  <tr
-                    key={name}
-                    className={name === muscle ? 'current' : ''}
-                    onPointerEnter={() => setMuscle(name)}
-                  >
-                    <th scope="row">{MUSCLE_NAMES[name]}</th>
-                    {QUALITIES.map((quality) => (
-                      <td key={quality}>
-                        <span className={`cell shade-${shade(shown.muscles[name][quality])}`}>
-                          {text(shown.muscles[name][quality], plan?.muscles[name][quality])}
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
+          </details>
           {missing.length > 0 && (
             <p>
               <strong>No sets:</strong>{' '}
