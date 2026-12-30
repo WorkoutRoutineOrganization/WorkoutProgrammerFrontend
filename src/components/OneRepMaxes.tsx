@@ -7,6 +7,7 @@ import { findMax } from '../lib/oneRepMax.ts'
 import { useAction } from '../lib/useAction.ts'
 import type { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 import { ErrorText } from './Status.tsx'
+import { WeightIncrementSelect } from './WeightIncrementSelect.tsx'
 
 interface Props {
   /** The exercises to enter a 1RM for. */
@@ -14,7 +15,7 @@ interface Props {
   loaded: ReturnType<typeof useOneRepMaxes>
 }
 
-/** A form for the 1RMs that turn a program's percentages into kilos. */
+/** The 1RMs that turn a program's percentages into kilos, and how those are rounded. */
 export function OneRepMaxes({ exercises, loaded }: Props) {
   const { data: maxes, error, update } = loaded
   if (exercises.length === 0) return null
@@ -25,10 +26,9 @@ export function OneRepMaxes({ exercises, loaded }: Props) {
   return (
     <details className="one-rep-maxes">
       <summary>
-        {entered === 0
-          ? 'Enter your 1RMs to see kilos'
-          : `Your 1RMs (${entered} of ${exercises.length} entered)`}
+        1RMs and weight step ({entered} of {exercises.length} entered)
       </summary>
+      <WeightIncrementSelect />
       <MaxesForm exercises={exercises} maxes={maxes} update={update} />
     </details>
   )

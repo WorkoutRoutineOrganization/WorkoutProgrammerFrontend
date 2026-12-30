@@ -597,6 +597,10 @@ h2 .intensity {
   margin-top: 0.75rem;
 }
 
+.weight-increment select {
+  max-width: 12rem;
+}
+
 .one-rep-maxes .buttons {
   align-items: center;
 }

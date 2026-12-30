@@ -211,6 +211,11 @@ export interface OneRepMax {
   updated_at: string
 }
 
+/** The choices that apply everywhere in the app. */
+export interface Settings {
+  weight_increment_kg: number
+}
+
 const SERVER_LOST = "Couldn't reach the server. Check that it is running."
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -312,6 +317,11 @@ export const listRegularSets = (exercise: string) =>
 export const listTopSetExercises = () => request<string[]>('GET', '/api/top-sets/exercises')
 
 export const deleteTopSet = (id: number) => request<void>('DELETE', `/api/top-sets/${id}`)
+
+export const getSettings = () => request<Settings>('GET', '/api/settings')
+
+export const changeSettings = (settings: Settings) =>
+  request<Settings>('PATCH', '/api/settings', settings)
 
 export const listOneRepMaxes = () => request<OneRepMax[]>('GET', '/api/one-rep-maxes')
 

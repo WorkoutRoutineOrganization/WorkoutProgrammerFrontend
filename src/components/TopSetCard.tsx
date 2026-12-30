@@ -11,6 +11,7 @@ import {
   setsAfterName,
 } from '../lib/format.ts'
 import { useAction } from '../lib/useAction.ts'
+import { useWeightIncrement } from '../lib/weightIncrement.ts'
 import { EarlierLog } from './EarlierLog.tsx'
 import { RpeSelect } from './RpeSelect.tsx'
 import { ErrorText } from './Status.tsx'
@@ -132,6 +133,7 @@ function SetsAfter({ exercise, log, onLog }: SetsAfterProps) {
   const [count, setCount] = useState(done ?? planned ?? exercise.sets)
   const { isBusy, error, run } = useAction()
 
+  const increment = useWeightIncrement()
   const drop = exercise.top_set?.backoff_drop_percent ?? null
   const reps = isVolume ? log.dropset_reps : repsText(exercise)
   const weight =
@@ -139,7 +141,7 @@ function SetsAfter({ exercise, log, onLog }: SetsAfterProps) {
       ? `at ${log.weight_kg} kg`
       : drop === null
         ? 'with 1–3 reps left'
-        : `at about ${lighterWeight(log.weight_kg, drop)} kg, ${drop}% lighter`
+        : `at about ${lighterWeight(log.weight_kg, drop, increment)} kg, ${drop}% lighter`
 
   const save = () =>
     run(async () => {
