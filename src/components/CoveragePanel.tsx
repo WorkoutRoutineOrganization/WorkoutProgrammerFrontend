@@ -157,8 +157,6 @@ export function CoveragePanel({ planned, done }: Props) {
               </p>
             </div>
           </div>
-          <details>
-            <summary>All numbers in a table</summary>
           <table>
             <caption>Sets a week for each muscle{isDone && ', done / planned'}</caption>
             <thead>
@@ -190,7 +188,6 @@ export function CoveragePanel({ planned, done }: Props) {
               ))}
             </tbody>
           </table>
-          </details>
           {missing.length > 0 && (
             <p>
               <strong>No sets:</strong>{' '}
