@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { Adherence } from '../api.ts'
 import { capitalize, plural, sameName } from '../lib/format.ts'
 import { adherenceOf, liftNames, shareDone, signed } from '../lib/heaviness.ts'
+import { GuidedPanel } from './GuidedPanel.tsx'
+import { ADHERENCE_GUIDE, ADHERENCE_NOTES } from './guides.tsx'
 import { PlanFilters } from './PlanFilters.tsx'
 import { WeekColumns } from './WeekColumns.tsx'
 
@@ -26,7 +28,12 @@ export function AdherencePanel({ adherence: { last_workout, weeks } }: { adheren
   const highest = Math.max(2, ...byWeek.map(({ rpe_difference }) => Math.abs(rpe_difference ?? 0)))
 
   return (
-    <div className="card coverage adherence">
+    <GuidedPanel
+      id="adherence"
+      className="adherence"
+      metrics={ADHERENCE_GUIDE}
+      notes={ADHERENCE_NOTES}
+    >
       <PlanFilters
         weekCount={weeks.length}
         week={week}
@@ -127,27 +134,6 @@ export function AdherencePanel({ adherence: { last_workout, weeks } }: { adheren
           />
         </section>
       )}
-      <details>
-        <summary>How to read this</summary>
-        <ul>
-          <li>
-            Only workouts up to the last logged one count. Extra sets don&rsquo;t make up for
-            missing ones.
-          </li>
-          <li>
-            Top sets have an exact target RPE. Sets with 1–3 reps left have RPE 7 to 9, and only
-            what is outside it counts. Other sets have no target.
-          </li>
-          <li>
-            If the difference keeps going up while the weights follow the plan, you may be tired, or
-            the 1RM may be too high. One week says little, because RPE is an estimate.
-          </li>
-          <li>
-            If you take weight off to stay at the target, the difference stays at 0. Look at the
-            average intensity under &ldquo;How heavy it is&rdquo; as well.
-          </li>
-        </ul>
-      </details>
-    </div>
+    </GuidedPanel>
   )
 }

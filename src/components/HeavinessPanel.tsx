@@ -11,6 +11,8 @@ import {
   liftsWithPercent,
   weeksWithSets,
 } from '../lib/heaviness.ts'
+import { GuidedPanel } from './GuidedPanel.tsx'
+import { HEAVINESS_GUIDE, HEAVINESS_NOTES } from './guides.tsx'
 import { PlanFilters } from './PlanFilters.tsx'
 import { WeekColumns } from './WeekColumns.tsx'
 
@@ -58,7 +60,12 @@ export function HeavinessPanel({ planned, done }: Props) {
     : []
 
   return (
-    <div className="card coverage heaviness">
+    <GuidedPanel
+      id="heaviness"
+      className="heaviness"
+      metrics={HEAVINESS_GUIDE}
+      notes={HEAVINESS_NOTES}
+    >
       <PlanFilters
         weekCount={source.length}
         week={week}
@@ -111,8 +118,7 @@ export function HeavinessPanel({ planned, done }: Props) {
           Without a percentage, so not shown: {withoutPercent.join(', ')}.
         </p>
       )}
-      <HowToRead />
-    </div>
+    </GuidedPanel>
   )
 }
 
@@ -300,44 +306,5 @@ function Workouts({ lifts, week, lift }: { lifts: LiftHeaviness[]; week: number;
         ))}
       </ul>
     </section>
-  )
-}
-
-function HowToRead() {
-  return (
-    <details>
-      <summary>How to read this</summary>
-      <ul>
-        <li>
-          <strong>Average intensity</strong> is the average percentage of the 1RM over all reps.
-          Heavier loads{' '}
-          <a href="https://link.springer.com/article/10.1007/s40279-024-02006-3">
-            tend to build more strength
-          </a>
-          , partly because the tests are heavy too.
-        </li>
-        <li>
-          <strong>INOL</strong> is the reps divided by 100 minus the percentage, added up over all
-          sets. Use it to compare weeks of the same lift. For all lifts it is their sum, which only
-          makes sense between weeks with the same lifts.
-        </li>
-        <li>
-          Its author{' '}
-          <a href="https://www.elitefts.com/wp/wp-content/uploads/2022/03/Hristove-article.pdf">
-            gives these limits
-          </a>{' '}
-          for one lift. In a workout, 0.4 to 1 is doable and 1 to 2 is tough. In a week, under 2 is
-          easy, 2 to 3 is tough and 3 to 4 is brutal. They are one coach&rsquo;s rules of thumb, not
-          tested research.
-        </li>
-        <li>
-          Sets that only go by the reps left have no percentage, so they aren&rsquo;t included.
-        </li>
-        <li>
-          Logged sets use their weight and your current 1RM. When you change the 1RM, earlier weeks
-          change too.
-        </li>
-      </ul>
-    </details>
   )
 }

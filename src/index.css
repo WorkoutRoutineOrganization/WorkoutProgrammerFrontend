@@ -1128,7 +1128,7 @@ form .fields input::placeholder {
   padding-left: 1.2rem;
 }
 
-.coverage details ul {
+.guide details ul {
   padding-left: 1.2rem;
 }
 
@@ -1182,6 +1182,79 @@ form .fields input::placeholder {
 
   .cell {
     line-height: 1.25;
+  }
+}
+
+/* The guide next to the diagrams */
+
+.guided {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.guide {
+  font-size: 0.9rem;
+}
+
+.guide > button {
+  min-height: 2.75rem;
+}
+
+.guide section {
+  margin-top: 1rem;
+}
+
+.guide .check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.guide .check input {
+  flex: none;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.aim {
+  margin-top: 0.4rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--control-line);
+}
+
+.aim.studies {
+  border-left-color: var(--green);
+}
+
+.aim:is(.limited, .coach) {
+  border-left-color: var(--blue);
+}
+
+@media (min-width: 56rem) {
+  .guided.open {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 1.5rem;
+  }
+
+  .guided.open .guide {
+    order: 1;
+    border-left: 1px solid var(--line);
+    padding-left: 1.5rem;
+  }
+
+  /* A short guide stays in view next to the long table. */
+  .guided.open .guide.short {
+    position: sticky;
+    top: 1rem;
   }
 }
 

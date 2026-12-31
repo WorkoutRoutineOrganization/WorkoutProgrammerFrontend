@@ -20,6 +20,8 @@ import {
 import { plural } from '../lib/format.ts'
 import { POSITIONS, POSITION_NAMES, hasMobility } from '../lib/mobility.ts'
 import { BodyMap } from './BodyMap.tsx'
+import { GuidedPanel } from './GuidedPanel.tsx'
+import { COVERAGE_GUIDE, COVERAGE_NOTES } from './guides.tsx'
 import { PlanFilters } from './PlanFilters.tsx'
 import { Radar } from './Radar.tsx'
 import { WeekColumns } from './WeekColumns.tsx'
@@ -96,7 +98,7 @@ export function CoveragePanel({ planned, done }: Props) {
           `${setsNumber(sets)}/\u200b${setsNumber(planned)}`
 
   return (
-    <div className="card coverage">
+    <GuidedPanel id="coverage" metrics={[COVERAGE_GUIDE[view]]} notes={COVERAGE_NOTES}>
       <PlanFilters
         weekCount={source.weeks.length}
         week={week}
@@ -291,8 +293,7 @@ export function CoveragePanel({ planned, done }: Props) {
           onWeek={setChosenWeek}
         />
       )}
-      <HowSetsCount />
-    </div>
+    </GuidedPanel>
   )
 }
 
@@ -343,53 +344,5 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
         />
       ))}
     </section>
-  )
-}
-
-function HowSetsCount() {
-  return (
-    <details>
-      <summary>How sets are counted</summary>
-      <ul>
-        <li>
-          A set counts as one for the muscles an exercise trains directly, and as half for those
-          that only assist. This{' '}
-          <a href="https://sportrxiv.org/index.php/server/preprint/view/460">
-            fitted the research best
-          </a>{' '}
-          for muscle growth and strength.
-        </li>
-        <li>
-          <strong>Max strength:</strong>{' '}
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">1 to 5 reps at 80% of the 1RM or more</a>.
-        </li>
-        <li>
-          <strong>Max power:</strong> every set of a competition or max power exercise. They still
-          build some strength and muscle, which isn&rsquo;t shown.
-        </li>
-        <li>
-          <strong>Hypertrophy:</strong> 5 reps or more, with at most 5 left, and all volume
-          dropsets. Growth{' '}
-          <a href="https://sportrxiv.org/index.php/server/preprint/view/295">
-            increases gradually closer to failure
-          </a>
-          , so this limit is a simplification.
-        </li>
-        <li>
-          <strong>Strength endurance:</strong> 15 reps or more, with at most 5 left. The{' '}
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">evidence is mixed</a> on
-          whether long sets build it better than heavy ones.
-        </li>
-        <li>
-          One set can train two qualities, such as hypertrophy together with max strength or
-          strength endurance.
-        </li>
-        <li>
-          <strong>Mobility:</strong> the minutes of its drills, for one side only. They never count
-          as sets. Lifts that also train a position aren&rsquo;t included.
-        </li>
-        <li>The shades only compare muscles. They aren&rsquo;t targets.</li>
-      </ul>
-    </details>
   )
 }
