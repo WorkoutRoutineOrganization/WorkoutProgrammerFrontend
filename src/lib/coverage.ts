@@ -30,6 +30,7 @@ export const QUALITY_NAMES = {
   max_strength: 'Max strength',
   max_power: 'Max power',
   hypertrophy: 'Hypertrophy',
+  strength_endurance: 'Strength endurance',
   sets: 'All sets',
 } satisfies Partial<Record<Quality, string>>
 export type ShownQuality = keyof typeof QUALITY_NAMES
@@ -59,6 +60,7 @@ const averageCounts = (counts: SetCounts[]): SetCounts => {
     max_strength: average('max_strength'),
     max_power: average('max_power'),
     hypertrophy: average('hypertrophy'),
+    strength_endurance: average('strength_endurance'),
     other: average('other'),
   }
 }

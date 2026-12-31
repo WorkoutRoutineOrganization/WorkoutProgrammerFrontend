@@ -31,6 +31,9 @@ export function PlannedSets({ exercise, oneRepMax }: Props) {
       <li>
         <strong>{setsText(exercise)}</strong> {top ? `${setsAfterName(exercise)}s, ` : exercise.reps === null ? 'with ' : 'at '}
         {loadText(exercise, oneRepMax, increment)}
+        {exercise.is_endurance && (
+          <span className="muted"> · strength endurance, rest about 1 minute</span>
+        )}
       </li>
     </ul>
   )

@@ -1,6 +1,6 @@
 import type { Day, RepRange, TopSetChoice } from '../api.ts'
 import { withTopSetReps } from '../lib/draft.ts'
-import { MAX_HEAVY_REPS, capitalize, plural } from '../lib/format.ts'
+import { MAX_HEAVY_REPS, MIN_ENDURANCE_REPS, capitalize, plural } from '../lib/format.ts'
 import { NumberSelect } from './NumberSelect.tsx'
 
 const MAX_TOP_SET_REPS = 12
@@ -10,13 +10,19 @@ const MAX_BACKOFF_DROP = 50
 interface Props {
   day: Day
   topSet?: TopSetChoice
+  /** Whether the day has strength endurance sets. A top set is then ignored. */
+  isEndurance: boolean
   /** The exercise's suggested reps, if it is in the list. */
   range?: RepRange
+  /** Also ends strength endurance. */
   onChange: (topSet?: TopSetChoice) => void
+  onEndurance: () => void
 }
 
-/** The top set on one day of an exercise, and the sets after it. */
-export function DayTopSet({ day, topSet, range, onChange }: Props) {
+/** The kind of sets on one day of an exercise, with the choices for a top set. */
+export function DayTopSet(props: Props) {
+  const { day, isEndurance, range, onChange, onEndurance } = props
+  const topSet = isEndurance ? undefined : props.topSet
   const isVolume = (topSet?.reps ?? 0) > MAX_HEAVY_REPS
   const after = isVolume ? 'dropset' : 'backoff set'
   const allReps = Array.from({ length: MAX_TOP_SET_REPS }, (_, index) => index + 1)
@@ -32,19 +38,24 @@ export function DayTopSet({ day, topSet, range, onChange }: Props) {
     <fieldset className="day-top-set">
       <legend>{capitalize(day)}</legend>
       <label>
-        Top set
+        Sets
         <select
-          value={topSet ? (topSet.reps ?? 'auto') : ''}
+          value={isEndurance ? 'endurance' : topSet ? (topSet.reps ?? 'auto') : ''}
           onChange={({ target: { value } }) =>
-            onChange(
-              value === ''
-                ? undefined
-                : withTopSetReps(topSet ?? {}, value === 'auto' ? undefined : Number(value)),
-            )
+            value === 'endurance'
+              ? onEndurance()
+              : onChange(
+                  value === ''
+                    ? undefined
+                    : withTopSetReps(topSet ?? {}, value === 'auto' ? undefined : Number(value)),
+                )
           }
         >
-          <option value="">None</option>
-          {(heavy.length > 0 || isAuto) && <option value="auto">Auto, from the week</option>}
+          <option value="">No top set</option>
+          {(isEndurance || !range || range.max >= MIN_ENDURANCE_REPS) && (
+            <option value="endurance">Strength endurance ({MIN_ENDURANCE_REPS}+)</option>
+          )}
+          {(heavy.length > 0 || isAuto) && <option value="auto">Auto top set, from the week</option>}
           {heavy.length > 0 && (
             <optgroup label="Top set and backoff sets">
               {heavy.map((reps) => (

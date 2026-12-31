@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Day, Exercise, TopSetChoice } from '../api.ts'
 import { DAYS } from '../api.ts'
 import type { ExerciseDraft } from '../lib/draft.ts'
-import { toggleDay } from '../lib/draft.ts'
+import { hasEndurance, toggleDay, withEndurance } from '../lib/draft.ts'
 import { plural, rangeText, shortDay } from '../lib/format.ts'
 import { DayTopSet } from './DayTopSet.tsx'
 import { ExerciseSearch } from './ExerciseSearch.tsx'
@@ -27,7 +27,10 @@ export function ExerciseEditor({ exercise, number, onChange, onRemove, onMoveUp 
   const name = exercise.name.trim()
 
   const changeTopSet = (day: Day, topSet?: TopSetChoice) =>
-    onChange({ ...exercise, topSets: { ...exercise.topSets, [day]: topSet } })
+    onChange({
+      ...withEndurance(exercise, day, false),
+      topSets: { ...exercise.topSets, [day]: topSet },
+    })
 
   return (
     <article className="card" aria-label={name || `Exercise ${number}`}>
@@ -64,8 +67,10 @@ export function ExerciseEditor({ exercise, number, onChange, onRemove, onMoveUp 
           key={day}
           day={day}
           topSet={exercise.topSets[day]}
+          isEndurance={hasEndurance(exercise, day)}
           range={range}
           onChange={(topSet) => changeTopSet(day, topSet)}
+          onEndurance={() => onChange(withEndurance(exercise, day, true))}
         />
       ))}
 

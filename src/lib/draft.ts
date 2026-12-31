@@ -11,6 +11,8 @@ export interface ExerciseDraft {
   reps?: number
   /** Days that aren't selected can have one too, for when they are selected again. */
   topSets: Partial<Record<Day, TopSetChoice>>
+  /** Days with strength endurance, which are used instead of their top set. As above. */
+  enduranceDays?: Day[]
 }
 
 export interface Draft {
@@ -58,18 +60,33 @@ export const toSettings = (draft: Draft): ProgramSettings => ({
   ...(draft.method === 'emerging_strategies'
     ? { method: draft.method, weeks: draft.weeks.slice(0, 1) }
     : { weeks: draft.weeks }),
-  exercises: draft.exercises.map(({ name, days, reps, topSets }) => ({
-    name,
-    days,
-    reps,
-    top_sets: Object.fromEntries(
-      days.flatMap((day) => (topSets[day] ? [[day, topSets[day]]] : [])),
-    ),
-  })),
+  exercises: draft.exercises.map(({ name, days, reps, topSets, enduranceDays = [] }) => {
+    const endurance = days.filter((day) => enduranceDays.includes(day))
+    return {
+      name,
+      days,
+      reps,
+      top_sets: Object.fromEntries(
+        days.flatMap((day) =>
+          topSets[day] && !endurance.includes(day) ? [[day, topSets[day]]] : [],
+        ),
+      ),
+      ...(endurance.length > 0 && { endurance_days: endurance }),
+    }
+  }),
+})
+
+export const hasEndurance = ({ enduranceDays = [] }: ExerciseDraft, day: Day) =>
+  enduranceDays.includes(day)
+
+/** Changes a day to or from strength endurance. */
+export const withEndurance = (exercise: ExerciseDraft, day: Day, isOn: boolean): ExerciseDraft => ({
+  ...exercise,
+  enduranceDays: DAYS.filter((other) => (other === day ? isOn : hasEndurance(exercise, other))),
 })
 
 /**
- * Selects or clears a day. A new day without a top set starts with the choice of the
+ * Selects or clears a day. A new day without a choice of sets starts with that of the
  * closest selected day before it, or else after it.
  */
 export function toggleDay(exercise: ExerciseDraft, day: Day): ExerciseDraft {
@@ -81,8 +98,11 @@ export function toggleDay(exercise: ExerciseDraft, day: Day): ExerciseDraft {
     exercise.days.includes(other),
   )
   const topSet = exercise.topSets[day] ?? (closest && exercise.topSets[closest])
+  const isEndurance =
+    hasEndurance(exercise, day) ||
+    (!exercise.topSets[day] && closest !== undefined && hasEndurance(exercise, closest))
   return {
-    ...exercise,
+    ...withEndurance(exercise, day, isEndurance),
     days: DAYS.filter((other) => other === day || exercise.days.includes(other)),
     topSets: { ...exercise.topSets, [day]: topSet },
   }
@@ -139,6 +159,7 @@ export function copySettings(settings: ProgramSettings): { draft: Draft; notes: 
       topSets: oldTopSet
         ? Object.fromEntries(exercise.days.map((day) => [day, oldTopSet]))
         : (exercise.top_sets ?? {}),
+      enduranceDays: exercise.endurance_days,
     }
   })
   return { draft: { method: settings.method ?? 'planned_weeks', weeks, exercises }, notes }
