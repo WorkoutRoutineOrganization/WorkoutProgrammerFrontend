@@ -971,6 +971,10 @@ form .fields input::placeholder {
   font-size: 0.9rem;
 }
 
+.coverage-diagrams table {
+  margin-top: 0.75rem;
+}
+
 .coverage caption {
   text-align: left;
   color: var(--muted);
@@ -1088,6 +1092,26 @@ form .fields input::placeholder {
 
   .coverage thead th {
     font-size: 0.75rem;
+  }
+
+  /* Upright names leave room for more columns. */
+  .coverage table {
+    table-layout: fixed;
+  }
+
+  .coverage thead th:first-child {
+    width: 4.9rem;
+  }
+
+  .coverage thead span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .cell {
+    line-height: 1.25;
   }
 }
 

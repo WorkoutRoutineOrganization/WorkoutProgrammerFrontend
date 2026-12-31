@@ -86,6 +86,8 @@ export interface ExercisePlan {
   days: Day[]
   reps?: number
   top_sets?: Partial<Record<Day, TopSetChoice>>
+  /** The days with long sets for strength endurance, which can't have a top set. */
+  endurance_days?: Day[]
 }
 
 /** How the weeks of a program are decided: all in advance, or by how it goes. */
@@ -125,6 +127,7 @@ export interface PlannedExercise {
   sets: number
   reps: number | null
   flexible_reps?: RepRange | null
+  is_endurance?: boolean
   percent_of_one_rep_max: number | null
 }
 
@@ -187,6 +190,7 @@ export interface SetCounts {
   max_strength: number
   max_power: number
   hypertrophy: number
+  strength_endurance: number
   other: number
 }
 

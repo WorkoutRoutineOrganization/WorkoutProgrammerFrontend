@@ -17,6 +17,7 @@ const counts = (sets: number): SetCounts => ({
   max_strength: sets,
   max_power: 0,
   hypertrophy: 0,
+  strength_endurance: 0,
   other: 0,
 })
 

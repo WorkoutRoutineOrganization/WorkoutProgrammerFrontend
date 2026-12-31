@@ -3,6 +3,9 @@ import type { Day, Intensity, PlannedExercise, RepRange } from '../api.ts'
 /** The most reps in a heavy top set. Longer ones are volume top sets with dropsets. */
 export const MAX_HEAVY_REPS = 5
 
+/** The fewest reps in a strength endurance set. */
+export const MIN_ENDURANCE_REPS = 15
+
 export const INTENSITY_NAMES: Record<Intensity, string> = {
   light: 'Light',
   light_plus: 'Light+',
