@@ -77,7 +77,13 @@ export interface ExercisePlan {
   top_sets?: Partial<Record<Day, TopSetChoice>>
 }
 
+/** How the weeks of a program are decided: all in advance, or by how it goes. */
+export type Method = 'planned_weeks' | 'emerging_strategies'
+
 export interface ProgramSettings {
+  /** Without it, all weeks are planned in advance. */
+  method?: Method
+  /** For emerging strategies, only the week to repeat. */
   weeks: WeekSettings[]
   exercises: ExercisePlan[]
 }
@@ -108,7 +114,15 @@ export interface Workout {
   exercises: PlannedExercise[]
 }
 
+/** Where a week is in a program that follows emerging strategies. */
+export interface BlockWeek {
+  /** Counted from 1. */
+  number: number
+  phase: 'development' | 'easier'
+}
+
 export interface Week extends WeekSettings {
+  block?: BlockWeek
   workouts: Workout[]
 }
 
@@ -173,6 +187,8 @@ interface Log extends PlannedPlace {
 
 export interface TopSetLog extends Log {
   rpe: number
+  /** `null` if the set was too easy or too long to tell. */
+  estimated_one_rep_max_kg: number | null
   dropset_reps: number
   planned_dropsets: number | null
   /** `null` until it is logged, which isn't the same as doing none. */
@@ -209,6 +225,41 @@ export interface OneRepMax {
   exercise: string
   weight_kg: number
   updated_at: string
+}
+
+/** A 1RM worked out from an exercise's latest logged top sets. */
+export interface EstimatedOneRepMax {
+  exercise: string
+  weight_kg: number
+  /** How many logged sets it is the average of. */
+  sets: number
+  /** The date of the newest of them. */
+  performed_on: string
+}
+
+export type LiftState = 'too_early' | 'progressing' | 'stalled'
+
+export interface LiftWeek {
+  week: number
+  block: number
+  estimated_one_rep_max_kg: number
+}
+
+export interface LiftProgress {
+  exercise: string
+  /** In the last block, or `null` if the lift has no top sets in it. */
+  state: LiftState | null
+  weeks: LiftWeek[]
+}
+
+/** How a program that follows emerging strategies is going. */
+export interface Progress {
+  block: BlockWeek
+  block_weeks: number
+  easier_weeks: number
+  suggested_easier_weeks: number
+  suggestion: 'finish_week' | 'repeat' | 'easier_week' | 'new_block'
+  lifts: LiftProgress[]
 }
 
 /** The choices that apply everywhere in the app. */
@@ -280,6 +331,21 @@ export const renameProgram = (id: number, name: string) =>
 
 export const deleteProgram = (id: number) => request<void>('DELETE', `/api/programs/${id}`)
 
+export const getProgress = (id: number) =>
+  request<Progress>('GET', `/api/programs/${id}/progress`)
+
+export type NextWeek =
+  | { next: 'repeat' | 'easier_week' }
+  | { next: 'new_block'; settings: ProgramSettings }
+
+/** Adds a week to a program that has `after_week` weeks now. */
+export const addWeek = (id: number, after_week: number, next: NextWeek) =>
+  request<SavedProgram>('POST', `/api/programs/${id}/weeks`, { after_week, ...next })
+
+/** Removes the last week, which can't have logs. */
+export const removeWeek = (id: number, week: number) =>
+  request<SavedProgram>('DELETE', `/api/programs/${id}/weeks/${week}`)
+
 export interface ProgramWithLogs {
   saved: SavedProgram
   topSets: TopSetLog[]
@@ -324,6 +390,9 @@ export const changeSettings = (settings: Settings) =>
   request<Settings>('PATCH', '/api/settings', settings)
 
 export const listOneRepMaxes = () => request<OneRepMax[]>('GET', '/api/one-rep-maxes')
+
+export const listEstimatedMaxes = () =>
+  request<EstimatedOneRepMax[]>('GET', '/api/one-rep-maxes/estimates')
 
 export const setOneRepMax = (exercise: string, weight_kg: number) =>
   request<OneRepMax>('PUT', '/api/one-rep-maxes', { exercise, weight_kg })

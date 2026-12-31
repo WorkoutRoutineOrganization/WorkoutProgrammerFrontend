@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest'
 import type { ProgramSettings } from '../api.ts'
-import { copySettings, newExercise, toSettings, toggleDay, withTopSetReps } from './draft.ts'
+import {
+  copySettings,
+  newDraft,
+  newExercise,
+  toSettings,
+  toggleDay,
+  withMethod,
+  withTopSetReps,
+} from './draft.ts'
 
 test('a new day copies the top set of the closest day before it', () => {
   const exercise = {
@@ -16,7 +24,9 @@ test('a new day copies the top set of the closest day before it', () => {
 test('a day that is cleared keeps its top set but does not send it', () => {
   const exercise = { ...newExercise(), days: ['monday' as const], topSets: { monday: { reps: 1 } } }
   const cleared = toggleDay(exercise, 'monday')
-  expect(toSettings({ weeks: [], exercises: [cleared] }).exercises[0].top_sets).toEqual({})
+  expect(
+    toSettings({ method: 'planned_weeks', weeks: [], exercises: [cleared] }).exercises[0].top_sets,
+  ).toEqual({})
   expect(toggleDay(cleared, 'monday').topSets.monday).toEqual({ reps: 1 })
 })
 
@@ -73,4 +83,29 @@ test('top sets that differ by week become auto', () => {
   expect(draft.weeks[0]).toEqual({ intensity: 'heavy', volume: 'low' })
   expect(draft.exercises[0].topSets).toEqual({ monday: { reps: undefined } })
   expect(notes).toHaveLength(1)
+})
+
+test('emerging strategies sends one week with top sets', () => {
+  const draft = {
+    ...newDraft(),
+    weeks: [
+      { intensity: 'light' as const, volume: 'high' as const },
+      { intensity: 'heavy' as const, volume: 'low' as const },
+    ],
+  }
+  const emerging = withMethod(draft, 'emerging_strategies')
+  expect(toSettings(emerging)).toMatchObject({
+    method: 'emerging_strategies',
+    weeks: [{ intensity: 'moderate', volume: 'high' }],
+  })
+  expect(toSettings(withMethod(emerging, 'planned_weeks')).weeks).toHaveLength(2)
+})
+
+test('a copy keeps the method', () => {
+  const settings: ProgramSettings = {
+    method: 'emerging_strategies',
+    weeks: [{ intensity: 'heavy', volume: 'low' }],
+    exercises: [],
+  }
+  expect(toSettings(copySettings(settings).draft)).toEqual(settings)
 })

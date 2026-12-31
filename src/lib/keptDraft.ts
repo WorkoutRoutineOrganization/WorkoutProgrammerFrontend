@@ -8,7 +8,8 @@ const storageKey = (key: string) => `program-draft:${key}`
 export function keptDraft(key: string): Draft | undefined {
   try {
     const kept = sessionStorage.getItem(storageKey(key))
-    return kept === null ? undefined : JSON.parse(kept)
+    // Drafts from before there was a choice of method don't have one.
+    return kept === null ? undefined : { method: 'planned_weeks', ...JSON.parse(kept) }
   } catch {
     return undefined
   }

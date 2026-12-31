@@ -21,3 +21,9 @@ export function topSetText(log: TopSetLog): string {
         : ''
   return `${log.weight_kg} kg × ${log.reps} at RPE ${log.rpe}${after}`
 }
+
+/** The 1RM that a top set points to. */
+export function estimateText(log: TopSetLog): string {
+  const estimate = log.estimated_one_rep_max_kg
+  return estimate === null ? 'No 1RM estimate from this set' : `Estimated 1RM: about ${estimate} kg`
+}

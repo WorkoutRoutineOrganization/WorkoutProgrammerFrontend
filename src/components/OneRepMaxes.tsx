@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { OneRepMax } from '../api.ts'
-import { deleteOneRepMax, setOneRepMax } from '../api.ts'
-import { parseNumber, sameName, showDate } from '../lib/format.ts'
+import { deleteOneRepMax, listEstimatedMaxes, setOneRepMax } from '../api.ts'
+import { parseNumber, plural, sameName, showDate } from '../lib/format.ts'
 import { findMax } from '../lib/oneRepMax.ts'
 import { useAction } from '../lib/useAction.ts'
+import { useLoad } from '../lib/useLoad.ts'
 import type { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 import { ErrorText } from './Status.tsx'
 import { WeightIncrementSelect } from './WeightIncrementSelect.tsx'
@@ -44,6 +45,8 @@ function MaxesForm({ exercises, maxes, update }: FormProps) {
   // Only what was typed, by exercise. The rest shows what is saved.
   const [typed, setTyped] = useState<Record<string, string>>({})
   const [status, setStatus] = useState('')
+  // Without the estimates, 1RMs can still be entered, so errors aren't shown.
+  const { data: estimates } = useLoad('estimates', listEstimatedMaxes)
   const { isBusy, error, setError, run } = useAction()
 
   function save(event: FormEvent) {
@@ -80,22 +83,41 @@ function MaxesForm({ exercises, maxes, update }: FormProps) {
       <div className="fields">
         {exercises.map((exercise) => {
           const max = maxes.find((max) => sameName(max.exercise, exercise))
+          const estimate = estimates?.find((estimate) => sameName(estimate.exercise, exercise))
+          const type = (text: string) => {
+            setStatus('')
+            setTyped({ ...typed, [exercise]: text })
+          }
           return (
-            <label key={exercise}>
-              {exercise}, kg
-              <input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                disabled={isBusy}
-                value={typed[exercise] ?? max?.weight_kg ?? ''}
-                onChange={(event) => {
-                  setStatus('')
-                  setTyped({ ...typed, [exercise]: event.target.value })
-                }}
-              />
-              <small>{max ? `Entered ${showDate(max.updated_at.slice(0, 10))}` : 'Not entered'}</small>
-            </label>
+            <div key={exercise}>
+              <label>
+                {exercise}, kg
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  disabled={isBusy}
+                  value={typed[exercise] ?? max?.weight_kg ?? ''}
+                  onChange={(event) => type(event.target.value)}
+                />
+                <small>
+                  {max ? `Entered ${showDate(max.updated_at.slice(0, 10))}` : 'Not entered'}
+                </small>
+              </label>
+              {estimate && (
+                <p className="estimate">
+                  About {estimate.weight_kg} kg, estimated from {plural(estimate.sets, 'top set')}{' '}
+                  up to {showDate(estimate.performed_on)}{' '}
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => type(`${estimate.weight_kg}`)}
+                  >
+                    Use {estimate.weight_kg} kg
+                  </button>
+                </p>
+              )}
+            </div>
           )
         })}
       </div>

@@ -12,7 +12,7 @@ import {
 import { ExerciseSearch } from '../components/ExerciseSearch.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import { shortDay, showDate } from '../lib/format.ts'
-import { regularSetsText, topSetText } from '../lib/logText.ts'
+import { estimateText, regularSetsText, topSetText } from '../lib/logText.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useLoad } from '../lib/useLoad.ts'
 
@@ -82,6 +82,7 @@ function ExerciseHistory({ exercise }: { exercise: string }) {
           <LogTable
             logs={topSets}
             text={topSetText}
+            detail={estimateText}
             remove={deleteTopSet}
             onRemoved={(id) =>
               update((data) => ({ ...data, topSets: data.topSets.filter((log) => log.id !== id) }))
@@ -112,12 +113,14 @@ function ExerciseHistory({ exercise }: { exercise: string }) {
 interface TableProps<T> {
   logs: T[]
   text: (log: T) => string
+  /** More to show about a log. */
+  detail?: (log: T) => string
   remove: (id: number) => Promise<void>
   onRemoved: (id: number) => void
 }
 
 function LogTable<T extends TopSetLog | RegularSetLog>(props: TableProps<T>) {
-  const { logs, text, remove, onRemoved } = props
+  const { logs, text, detail, remove, onRemoved } = props
   const { isBusy, error, run } = useAction()
 
   function confirmRemove(log: T) {
@@ -137,6 +140,7 @@ function LogTable<T extends TopSetLog | RegularSetLog>(props: TableProps<T>) {
           <li key={log.id}>
             <div>
               <strong>{text(log)}</strong>
+              {detail && <span>{detail(log)}</span>}
               <span className="muted">
                 {showDate(log.performed_on)},{' '}
                 {log.program_name === null

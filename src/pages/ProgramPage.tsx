@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { SavedProgram, Workout } from '../api.ts'
 import { deleteProgram, getProgramCoverage, getProgramWithLogs, renameProgram } from '../api.ts'
+import { BlockPanel } from '../components/BlockPanel.tsx'
 import { CoveragePanel } from '../components/CoveragePanel.tsx'
 import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
@@ -19,13 +20,15 @@ export function ProgramPage() {
   const [params, setParams] = useSearchParams()
   const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
   const maxes = useOneRepMaxes()
-  const coverage = useLoad(id, () => getProgramCoverage(id))
+  const weekCount = data?.saved.program.weeks.length
+  const coverage = useLoad(`${id} ${weekCount}`, () => getProgramCoverage(id))
   if (!data) return <Loading error={error} />
 
   const { saved } = data
   const next = nextWorkout(saved.program, data)
+  const isEmerging = saved.settings.method === 'emerging_strategies'
   const chosen = Number(params.get('week'))
-  const week = saved.program.weeks[chosen - 1] ? chosen : (next?.week ?? 1)
+  const week = saved.program.weeks[chosen - 1] ? chosen : (next?.week ?? (isEmerging ? saved.program.weeks.length : 1))
   const path = (week: number, day: string) => `/programs/${id}/weeks/${week}/${day}`
 
   function workoutLink(week: number, workout: Workout) {
@@ -50,7 +53,17 @@ export function ProgramPage() {
           Train: week {next.week}, {capitalize(next.day)}
         </Link>
       ) : (
-        <p>The last workout of this program is logged.</p>
+        !isEmerging && <p>The last workout of this program is logged.</p>
+      )}
+      {isEmerging && (
+        <BlockPanel
+          key={saved.program.weeks.length}
+          data={data}
+          onChange={(saved) => {
+            update((data) => ({ ...data, saved }))
+            setParams({ week: `${saved.program.weeks.length}` }, { replace: true })
+          }}
+        />
       )}
       <OneRepMaxes exercises={liftsWithPercents(saved.program)} loaded={maxes} />
       <ProgramWeeks
@@ -101,7 +114,9 @@ function ManageProgram({ saved, onRename }: ManageProps) {
     <details className="manage">
       <summary>Change this program</summary>
       <p className="muted">
-        A saved program keeps its sets. To change them, start a new one from its settings.
+        {saved.settings.method === 'emerging_strategies'
+          ? 'Weeks that are already here keep their sets. To change what you train, start a new block, or a new program, which can also have planned weeks.'
+          : 'A saved program keeps its sets. To change them, start a new one from its settings. It can also use emerging strategies.'}
       </p>
       <Link className="button" to={`/programs/new?from=${saved.id}`}>
         New program from this one
