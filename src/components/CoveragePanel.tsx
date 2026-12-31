@@ -244,7 +244,17 @@ export function CoveragePanel({ planned, done }: Props) {
                 <th scope="col">Muscle</th>
                 {views.map((name) => (
                   <th key={name} scope="col" className={name === view ? 'current' : ''}>
-                    <span>{shownName(name)}</span>
+                    <span>
+                      {name === 'strength_endurance' ? (
+                        // One line would make its column the widest.
+                        <>
+                          Strength <br />
+                          endurance
+                        </>
+                      ) : (
+                        shownName(name)
+                      )}
+                    </span>
                   </th>
                 ))}
               </tr>
