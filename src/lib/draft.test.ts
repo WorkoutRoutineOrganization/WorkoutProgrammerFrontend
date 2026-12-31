@@ -25,7 +25,7 @@ test('a day that is cleared keeps its top set but does not send it', () => {
   const exercise = { ...newExercise(), days: ['monday' as const], topSets: { monday: { reps: 1 } } }
   const cleared = toggleDay(exercise, 'monday')
   expect(
-    toSettings({ method: 'planned_weeks', weeks: [], exercises: [cleared] }).exercises[0].top_sets,
+    toSettings({ ...newDraft(), exercises: [cleared] }).exercises[0].top_sets,
   ).toEqual({})
   expect(toggleDay(cleared, 'monday').topSets.monday).toEqual({ reps: 1 })
 })
@@ -46,6 +46,18 @@ test('copied settings are sent as they were', () => {
   const { draft, notes } = copySettings(settings)
   expect(toSettings(draft)).toEqual(settings)
   expect(notes).toEqual([])
+})
+
+test('a copy keeps the mobility, but not on days without exercises', () => {
+  const settings: ProgramSettings = {
+    weeks: [{ intensity: 'heavy', volume: 'low' }],
+    exercises: [{ name: 'Back squat', days: ['monday', 'friday'], top_sets: {} }],
+    mobility: [{ position: 'ankles', step: 'loaded', days: ['monday', 'friday'] }],
+  }
+  const { draft } = copySettings(settings)
+  expect(toSettings(draft)).toEqual(settings)
+  const exercises = [toggleDay(draft.exercises[0], 'friday')]
+  expect(toSettings({ ...draft, exercises }).mobility?.[0].days).toEqual(['monday'])
 })
 
 test('max weeks become Heavy+', () => {

@@ -485,6 +485,11 @@ summary {
   outline-offset: 2px;
 }
 
+.days :disabled + span {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .day-top-set {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -589,6 +594,10 @@ h2 .intensity {
   font-family: var(--display);
   font-size: 1.3em;
   font-weight: 600;
+}
+
+.planned-drills {
+  padding-left: 1.2rem;
 }
 
 .manage {
@@ -702,6 +711,33 @@ form .fields input::placeholder {
   align-items: center;
   gap: 0.75rem 1rem;
   margin-top: 0.5rem;
+}
+
+.mobility section {
+  border-top: 1px solid var(--line);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.mobility h3 {
+  font-size: 1.2rem;
+}
+
+.drill-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.drill-form label {
+  width: 7rem;
+}
+
+.drill-form .primary {
+  flex: 1;
+  min-height: 3rem;
 }
 
 .progress {

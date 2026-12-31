@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import type { ProgramSettings, WeeksCoverage } from '../api.ts'
 import { coverProgram } from '../api.ts'
 import { errorMessage } from '../lib/useLoad.ts'
+import { onTrainingDays } from '../lib/mobility.ts'
 import { CoveragePanel } from './CoveragePanel.tsx'
 
 /** What a program trains while it is being made, without the unfinished exercises. */
 export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
   const exercises = settings.exercises.filter(({ name, days }) => name.trim() && days.length > 0)
-  const key = exercises.length > 0 ? JSON.stringify({ ...settings, exercises }) : undefined
+  const mobility = onTrainingDays(settings.mobility ?? [], exercises).filter(
+    ({ days }) => days.length > 0,
+  )
+  const key = exercises.length > 0 ? JSON.stringify({ ...settings, exercises, mobility }) : undefined
   const [coverage, setCoverage] = useState<WeeksCoverage>()
   const [error, setError] = useState('')
 

@@ -1,6 +1,15 @@
-import type { Day, Intensity, Method, ProgramSettings, TopSetChoice, WeekSettings } from '../api.ts'
+import type {
+  Day,
+  Intensity,
+  Method,
+  MobilityPlan,
+  ProgramSettings,
+  TopSetChoice,
+  WeekSettings,
+} from '../api.ts'
 import { DAYS } from '../api.ts'
 import { MAX_HEAVY_REPS } from './format.ts'
+import { onTrainingDays } from './mobility.ts'
 
 /** An exercise in the form for a new program. */
 export interface ExerciseDraft {
@@ -18,6 +27,8 @@ export interface Draft {
   /** Emerging strategies uses only the first. */
   weeks: WeekSettings[]
   exercises: ExerciseDraft[]
+  /** Its days can include some without exercises, for when they get one again. */
+  mobility: MobilityPlan[]
 }
 
 export const newExercise = (): ExerciseDraft => ({
@@ -31,6 +42,7 @@ export const newDraft = (): Draft => ({
   method: 'planned_weeks',
   weeks: [{ intensity: 'moderate', volume: 'medium' }],
   exercises: [newExercise()],
+  mobility: [],
 })
 
 /** The intensities with top sets, which emerging strategies follows. */
@@ -66,6 +78,9 @@ export const toSettings = (draft: Draft): ProgramSettings => ({
       days.flatMap((day) => (topSets[day] ? [[day, topSets[day]]] : [])),
     ),
   })),
+  ...(draft.mobility.length > 0 && {
+    mobility: onTrainingDays(draft.mobility, draft.exercises),
+  }),
 })
 
 /**
@@ -141,5 +156,6 @@ export function copySettings(settings: ProgramSettings): { draft: Draft; notes: 
         : (exercise.top_sets ?? {}),
     }
   })
-  return { draft: { method: settings.method ?? 'planned_weeks', weeks, exercises }, notes }
+  const { method = 'planned_weeks', mobility = [] } = settings
+  return { draft: { method, weeks, exercises, mobility }, notes }
 }

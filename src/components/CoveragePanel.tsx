@@ -1,22 +1,52 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import type { Muscle, ProgramCoverage, WeeksCoverage } from '../api.ts'
-import type { ShownQuality } from '../lib/coverage.ts'
+import type { Muscle, Position, ProgramCoverage, WeeksCoverage } from '../api.ts'
+import type { Shown } from '../lib/coverage.ts'
 import {
   MUSCLES,
   MUSCLE_NAMES,
   QUALITIES,
   QUALITY_NAMES,
   SHADE_NAMES,
+  SHORT_MUSCLE_NAMES,
   averageWeek,
+  muscleValues,
   setsNumber,
   shade,
+  shownName,
   untrained,
-  weeksWithSets,
+  weeksWithWork,
 } from '../lib/coverage.ts'
 import { plural } from '../lib/format.ts'
+import { POSITIONS, POSITION_NAMES, hasMobility } from '../lib/mobility.ts'
 import { BodyMap } from './BodyMap.tsx'
-import { MuscleRadar } from './MuscleRadar.tsx'
+import { Radar } from './Radar.tsx'
+
+// Muscles that are often trained together are next to each other. A muscle between two
+// without sets becomes a thin spike, which is easy to miss.
+const AXES = (
+  [
+    'front_delts',
+    'side_delts',
+    'rear_delts',
+    'upper_back',
+    'lats',
+    'biceps',
+    'abs',
+    'lower_back',
+    'hamstrings',
+    'glutes',
+    'adductors',
+    'quads',
+    'calves',
+    'triceps',
+    'chest',
+  ] as const
+).map((muscle): [Muscle, string] => [muscle, SHORT_MUSCLE_NAMES[muscle]])
+const POSITION_AXES = POSITIONS.map((position): [Position, string] => [
+  position,
+  POSITION_NAMES[position],
+])
 
 interface Props {
   planned: WeeksCoverage
@@ -27,17 +57,24 @@ interface Props {
 /** Diagrams of the muscles and qualities that a program trains. */
 export function CoveragePanel({ planned, done }: Props) {
   const [showsDone, setShowsDone] = useState(false)
-  const [quality, setQuality] = useState<ShownQuality>('sets')
+  const [chosenView, setView] = useState<Shown>('sets')
   // Counted from 1, or `undefined` for the average.
   const [chosenWeek, setChosenWeek] = useState<number>()
   const [muscle, setMuscle] = useState<Muscle>()
+  const [position, setPosition] = useState<Position>()
+
+  // The drills can be removed while their minutes are shown.
+  const withMobility = hasMobility(planned)
+  const view = chosenView === 'mobility' && !withMobility ? 'sets' : chosenView
+  const isMobility = view === 'mobility'
+  const views: Shown[] = withMobility ? [...QUALITIES, 'mobility'] : QUALITIES
 
   const isDone = showsDone && done !== undefined
   const source = isDone ? done : planned
   // Weeks can be removed while this is shown.
   const week = chosenWeek !== undefined && source.weeks[chosenWeek - 1] ? chosenWeek : undefined
   // Weeks that aren't trained yet would pull the average of the logged sets down.
-  const loggedWeeks = done ? weeksWithSets(done) : []
+  const loggedWeeks = done ? weeksWithWork(done) : []
   const averaged = isDone ? loggedWeeks : source.weeks.map((_, index) => index + 1)
   const numbers = week === undefined ? averaged : [week]
   const isEmpty = numbers.length === 0
@@ -92,23 +129,22 @@ export function CoveragePanel({ planned, done }: Props) {
         <p>Nothing is logged yet. Log a workout to see what it trained.</p>
       ) : (
         <>
-          <div className="segments" role="group" aria-label="Quality to show on the body">
-            {QUALITIES.map((name) => (
+          <div className="segments" role="group" aria-label="What to show on the body">
+            {views.map((name) => (
               <button
                 key={name}
                 type="button"
-                aria-pressed={name === quality}
-                onClick={() => setQuality(name)}
+                aria-pressed={name === view}
+                onClick={() => setView(name)}
               >
-                {QUALITY_NAMES[name]}
+                {shownName(name)}
               </button>
             ))}
           </div>
           <div className="coverage-diagrams">
             <div>
               <BodyMap
-                muscles={shown.muscles}
-                quality={quality}
+                values={muscleValues(shown, view)}
                 chosen={muscle}
                 onChoose={setMuscle}
               />
@@ -116,15 +152,19 @@ export function CoveragePanel({ planned, done }: Props) {
                 {muscle ? (
                   <>
                     <strong>
-                      {text(shown.muscles[muscle][quality], plan?.muscles[muscle][quality])}
+                      {text(
+                        muscleValues(shown, view)[muscle],
+                        plan && muscleValues(plan, view)[muscle],
+                      )}
+                      {isMobility && ' min'}
                     </strong>{' '}
-                    {MUSCLE_NAMES[muscle]}, {QUALITY_NAMES[quality].toLowerCase()}
+                    {MUSCLE_NAMES[muscle]}, {shownName(view).toLowerCase()}
                   </>
                 ) : (
-                  <span className="muted">Tap a muscle for its sets.</span>
+                  <span className="muted">Tap a muscle for its {isMobility ? 'minutes' : 'sets'}.</span>
                 )}
               </p>
-              <ul className="shades" aria-label="Sets a week">
+              <ul className="shades" aria-label={isMobility ? 'Minutes a week' : 'Sets a week'}>
                 {SHADE_NAMES.map((name, index) => (
                   <li key={name}>
                     <span className={`swatch shade-${index}`} /> {name}
@@ -133,14 +173,26 @@ export function CoveragePanel({ planned, done }: Props) {
               </ul>
             </div>
             <div>
-              <h3>Sets a week for each muscle</h3>
-              <MuscleRadar
-                shown={shown}
-                plan={plan}
-                quality={quality}
-                chosen={muscle}
-                onChoose={setMuscle}
-              />
+              <h3>
+                {isMobility ? 'Minutes a week for each position' : 'Sets a week for each muscle'}
+              </h3>
+              {isMobility ? (
+                <Radar
+                  names={POSITION_AXES}
+                  values={shown.mobility.positions}
+                  plan={plan?.mobility.positions}
+                  chosen={position}
+                  onChoose={setPosition}
+                />
+              ) : (
+                <Radar
+                  names={AXES}
+                  values={muscleValues(shown, view)}
+                  plan={plan && muscleValues(plan, view)}
+                  chosen={muscle}
+                  onChoose={setMuscle}
+                />
+              )}
               {plan && (
                 <ul className="shades">
                   <li>
@@ -155,16 +207,43 @@ export function CoveragePanel({ planned, done }: Props) {
                 Compare how far each point is from the middle, not the size of the shape. The scale
                 changes with the quality.
               </p>
+              {isMobility && (
+                <table>
+                  <caption>Minutes a week{isDone && ', done / planned'}</caption>
+                  <tbody>
+                    {POSITIONS.map((name) => {
+                      const minutes = shown.mobility.positions[name]
+                      return (
+                        <tr
+                          key={name}
+                          className={name === position ? 'current' : ''}
+                          onPointerEnter={() => setPosition(name)}
+                        >
+                          <th scope="row">{POSITION_NAMES[name]}</th>
+                          <td>
+                            <span className={`cell shade-${shade(minutes)}`}>
+                              {text(minutes, plan?.mobility.positions[name])}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
           <table>
-            <caption>Sets a week for each muscle{isDone && ', done / planned'}</caption>
+            <caption>
+              Sets a week for each muscle{isDone && ', done / planned'}.
+              {withMobility && ' Mobility is in minutes.'}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Muscle</th>
-                {QUALITIES.map((name) => (
-                  <th key={name} scope="col" className={name === quality ? 'current' : ''}>
-                    {QUALITY_NAMES[name]}
+                {views.map((name) => (
+                  <th key={name} scope="col" className={name === view ? 'current' : ''}>
+                    {shownName(name)}
                   </th>
                 ))}
               </tr>
@@ -177,13 +256,16 @@ export function CoveragePanel({ planned, done }: Props) {
                   onPointerEnter={() => setMuscle(name)}
                 >
                   <th scope="row">{MUSCLE_NAMES[name]}</th>
-                  {QUALITIES.map((quality) => (
-                    <td key={quality}>
-                      <span className={`cell shade-${shade(shown.muscles[name][quality])}`}>
-                        {text(shown.muscles[name][quality], plan?.muscles[name][quality])}
-                      </span>
-                    </td>
-                  ))}
+                  {views.map((view) => {
+                    const value = muscleValues(shown, view)[name]
+                    return (
+                      <td key={view}>
+                        <span className={`cell shade-${shade(value)}`}>
+                          {text(value, plan && muscleValues(plan, view)[name])}
+                        </span>
+                      </td>
+                    )
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -312,6 +394,10 @@ function HowSetsCount() {
           , so this limit is a simplification.
         </li>
         <li>One set can train both max strength and hypertrophy.</li>
+        <li>
+          <strong>Mobility:</strong> the minutes of its drills, for one side only. They never count
+          as sets. Lifts that also train a position aren&rsquo;t included.
+        </li>
         <li>The shades only compare muscles. They aren&rsquo;t targets.</li>
       </ul>
     </details>

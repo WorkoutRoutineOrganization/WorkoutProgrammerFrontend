@@ -1,4 +1,5 @@
 import type { Coverage, Muscle, SetCounts, WeeksCoverage } from '../api.ts'
+import { POSITIONS } from './mobility.ts'
 
 /** The muscle groups, from head to toe. */
 export const MUSCLE_NAMES: Record<Muscle, string> = {
@@ -35,7 +36,21 @@ export const QUALITY_NAMES = {
 export type ShownQuality = keyof typeof QUALITY_NAMES
 export const QUALITIES = Object.keys(QUALITY_NAMES) as ShownQuality[]
 
-/** How dark a number of weekly sets is shown, from 0 for none to 3. */
+/** What the diagrams can show: the sets for a quality, or the minutes of mobility. */
+export type Shown = ShownQuality | 'mobility'
+export const shownName = (shown: Shown) =>
+  shown === 'mobility' ? 'Mobility' : QUALITY_NAMES[shown]
+
+/** The weekly sets or minutes for each muscle. */
+export const muscleValues = ({ muscles, mobility }: Coverage, shown: Shown) =>
+  shown === 'mobility'
+    ? mobility.muscles
+    : (Object.fromEntries(MUSCLES.map((muscle) => [muscle, muscles[muscle][shown]])) as Record<
+        Muscle,
+        number
+      >)
+
+/** How dark a number of weekly sets or minutes is shown, from 0 for none to 3. */
 export const shade = (sets: number) => (sets === 0 ? 0 : sets < 5 ? 1 : sets < 10 ? 2 : 3)
 export const SHADE_NAMES = ['None', 'Under 5', '5 to under 10', '10 or more']
 
@@ -47,9 +62,13 @@ export const ringStep = (highest: number, rings: number) =>
 /** A number of sets with at most one decimal. */
 export const setsNumber = (sets: number) => `${Math.round(sets * 10) / 10}`
 
-/** The numbers of the weeks, counted from 1, that have any sets. */
-export const weeksWithSets = ({ weeks }: WeeksCoverage) =>
-  weeks.flatMap((week, index) => (week.total.sets > 0 ? [index + 1] : []))
+/** The numbers of the weeks, counted from 1, that have any sets or mobility. */
+export const weeksWithWork = ({ weeks }: WeeksCoverage) =>
+  weeks.flatMap(({ total, mobility }, index) =>
+    total.sets > 0 || POSITIONS.some((position) => mobility.positions[position] > 0)
+      ? [index + 1]
+      : [],
+  )
 
 const averageCounts = (counts: SetCounts[]): SetCounts => {
   const average = (quality: Quality) =>
@@ -63,6 +82,11 @@ const averageCounts = (counts: SetCounts[]): SetCounts => {
   }
 }
 
+const averageOf = <K extends string>(keys: K[], values: Record<K, number>[]) =>
+  Object.fromEntries(
+    keys.map((key) => [key, values.reduce((sum, value) => sum + value[key], 0) / values.length]),
+  ) as Record<K, number>
+
 /** The average of the weeks with these numbers, of which there must be at least one. */
 export function averageWeek({ weeks }: WeeksCoverage, numbers: number[]): Coverage {
   const chosen = numbers.map((number) => weeks[number - 1])
@@ -71,6 +95,10 @@ export function averageWeek({ weeks }: WeeksCoverage, numbers: number[]): Covera
     muscles: Object.fromEntries(
       MUSCLES.map((muscle) => [muscle, averageCounts(chosen.map((week) => week.muscles[muscle]))]),
     ) as Record<Muscle, SetCounts>,
+    mobility: {
+      positions: averageOf(POSITIONS, chosen.map((week) => week.mobility.positions)),
+      muscles: averageOf(MUSCLES, chosen.map((week) => week.mobility.muscles)),
+    },
   }
 }
 
