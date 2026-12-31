@@ -53,7 +53,8 @@ export function CoveragePanel({ planned, done }: Props) {
         : setsNumber(sets)
       : planned === 0 && sets === 0
         ? '–'
-        : `${setsNumber(sets)}/${setsNumber(planned)}`
+        : // The space without a width lets it wrap in a narrow column.
+          `${setsNumber(sets)}/\u200b${setsNumber(planned)}`
 
   return (
     <div className="card coverage">
@@ -164,7 +165,7 @@ export function CoveragePanel({ planned, done }: Props) {
                 <th scope="col">Muscle</th>
                 {QUALITIES.map((name) => (
                   <th key={name} scope="col" className={name === quality ? 'current' : ''}>
-                    {QUALITY_NAMES[name]}
+                    <span>{QUALITY_NAMES[name]}</span>
                   </th>
                 ))}
               </tr>
@@ -230,12 +231,14 @@ interface WeekBarsProps {
   onWeek: (week: number) => void
 }
 
+const BAR_QUALITIES = QUALITIES.filter((quality) => quality !== 'sets')
+
 /** The sets for each quality from week to week, on one scale. */
 function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
   const all = [...planned.weeks, ...(done?.weeks ?? [])]
   const highest = Math.max(
     1,
-    ...all.flatMap(({ total }) => [total.max_strength, total.max_power, total.hypertrophy]),
+    ...all.flatMap(({ total }) => BAR_QUALITIES.map((quality) => total[quality])),
   )
   const hasNumbers = planned.weeks.length <= 8
   const height = (sets: number) => ({ height: `${(sets / highest) * 100}%` })
@@ -246,7 +249,7 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
         Sets of all exercises, each counted once.
         {done && ' The pale bars are what was planned.'}
       </p>
-      {(['max_strength', 'max_power', 'hypertrophy'] as const).map((quality) => (
+      {BAR_QUALITIES.map((quality) => (
         <div key={quality}>
           <h4>{QUALITY_NAMES[quality]}</h4>
           <div className="bars">
@@ -311,7 +314,15 @@ function HowSetsCount() {
           </a>
           , so this limit is a simplification.
         </li>
-        <li>One set can train both max strength and hypertrophy.</li>
+        <li>
+          <strong>Strength endurance:</strong> 15 reps or more, with at most 5 left. The{' '}
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">evidence is mixed</a> on
+          whether long sets build it better than heavy ones.
+        </li>
+        <li>
+          One set can train two qualities, such as hypertrophy together with max strength or
+          strength endurance.
+        </li>
         <li>The shades only compare muscles. They aren&rsquo;t targets.</li>
       </ul>
     </details>

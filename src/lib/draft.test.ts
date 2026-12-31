@@ -6,6 +6,7 @@ import {
   newExercise,
   toSettings,
   toggleDay,
+  withEndurance,
   withMethod,
   withTopSetReps,
 } from './draft.ts'
@@ -108,4 +109,28 @@ test('a copy keeps the method', () => {
     exercises: [],
   }
   expect(toSettings(copySettings(settings).draft)).toEqual(settings)
+})
+
+test('strength endurance replaces the top set of its day', () => {
+  const exercise = {
+    ...newExercise(),
+    days: ['monday' as const, 'friday' as const],
+    topSets: { monday: { reps: 8 }, friday: { reps: 8 } },
+  }
+  const changed = withEndurance(exercise, 'friday', true)
+  const { exercises } = toSettings({ method: 'planned_weeks', weeks: [], exercises: [changed] })
+  expect(exercises[0].top_sets).toEqual({ monday: { reps: 8 } })
+  expect(exercises[0].endurance_days).toEqual(['friday'])
+
+  const { draft } = copySettings({ weeks: [], exercises })
+  expect(toSettings(draft).exercises).toEqual(exercises)
+})
+
+test('a new day copies strength endurance, and a cleared one is not sent', () => {
+  const exercise = withEndurance({ ...newExercise(), days: ['monday'] }, 'monday', true)
+  const both = toggleDay(exercise, 'friday')
+  expect(both.enduranceDays).toEqual(['monday', 'friday'])
+  const cleared = toggleDay(both, 'monday')
+  const { exercises } = toSettings({ method: 'planned_weeks', weeks: [], exercises: [cleared] })
+  expect(exercises[0].endurance_days).toEqual(['friday'])
 })
