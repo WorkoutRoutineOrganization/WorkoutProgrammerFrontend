@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest'
 import type { PlannedExercise } from '../api.ts'
-import { lighterWeight, loadText, parseNumber, sameName, setsText, today } from './format.ts'
+import {
+  lighterWeight,
+  loadText,
+  parseNumber,
+  roundWeight,
+  sameName,
+  setsText,
+  today,
+} from './format.ts'
 
 const exercise = (fields: Partial<PlannedExercise>): PlannedExercise => ({
   name: 'Back squat',
@@ -18,7 +26,7 @@ const topSet = (reps: number, drop: number | null) => ({
 
 test('regular sets are a percentage of the 1RM', () => {
   expect(setsText(exercise({}))).toBe('4 × 3')
-  expect(loadText(exercise({}))).toBe('84% of 1RM')
+  expect(loadText(exercise({}), undefined, 0.5)).toBe('84% of 1RM')
 })
 
 test('sets without exact reps go by effort', () => {
@@ -28,8 +36,8 @@ test('sets without exact reps go by effort', () => {
     flexible_reps: { min: 8, max: 12 },
   })
   expect(setsText(flexible)).toBe('4 × 8–12')
-  expect(loadText(flexible)).toBe('1–3 reps left')
-  expect(loadText({ ...flexible, top_set: topSet(5, 12) })).toBe(
+  expect(loadText(flexible, undefined, 0.5)).toBe('1–3 reps left')
+  expect(loadText({ ...flexible, top_set: topSet(5, 12) }, undefined, 0.5)).toBe(
     '12% lighter than the top set, 1–3 reps left',
   )
 })
@@ -40,27 +48,39 @@ test('older programs have only the suggested range', () => {
 })
 
 test('backoff sets are lighter than the top set, and dropsets are not', () => {
-  expect(loadText(exercise({ top_set: topSet(1, 10) }))).toBe('10% lighter than the top set')
-  expect(loadText(exercise({ top_set: topSet(1, 0) }))).toBe('same weight as the top set')
+  expect(loadText(exercise({ top_set: topSet(1, 10) }), undefined, 0.5)).toBe('10% lighter than the top set')
+  expect(loadText(exercise({ top_set: topSet(1, 0) }), undefined, 0.5)).toBe('same weight as the top set')
   expect(setsText(exercise({ top_set: topSet(8, 0), reps: 5 }))).toBe('4+ × 5')
 })
 
 test('a known 1RM adds the weight', () => {
-  expect(loadText(exercise({}), 150)).toBe('126 kg (84% of 1RM)')
+  expect(loadText(exercise({}), 150, 0.5)).toBe('126 kg (84% of 1RM)')
   const heavy = exercise({ top_set: topSet(1, 10) })
   // 10% below the top set's 139.5 kg, not 84% of the 1RM.
-  expect(loadText(heavy, 150)).toBe('10% lighter than the top set (about 125.5 kg)')
+  expect(loadText(heavy, 150, 0.5)).toBe('10% lighter than the top set (about 125.5 kg)')
   const flexible = { ...heavy, reps: null, percent_of_one_rep_max: null }
-  expect(loadText(flexible, 150)).toBe(
+  expect(loadText(flexible, 150, 0.5)).toBe(
     '10% lighter than the top set (about 125.5 kg), 1–3 reps left',
   )
-  expect(loadText({ ...flexible, top_set: null }, 150)).toBe('1–3 reps left')
-  expect(loadText(exercise({ top_set: topSet(1, 0) }), 150)).toBe('same weight as the top set')
+  expect(loadText({ ...flexible, top_set: null }, 150, 0.5)).toBe('1–3 reps left')
+  expect(loadText(exercise({ top_set: topSet(1, 0) }), 150, 0.5)).toBe('same weight as the top set')
 })
 
 test('backoff weights are rounded to half a kilo', () => {
-  expect(lighterWeight(142.5, 10)).toBe(128.5)
-  expect(lighterWeight(101.25, 0)).toBe(101.25)
+  expect(lighterWeight(142.5, 10, 0.5)).toBe(128.5)
+  expect(lighterWeight(101.25, 0, 0.5)).toBe(101.25)
+})
+
+test('weights are rounded to the smallest step', () => {
+  expect([0.5, 1, 1.25, 2, 2.5, 5].map((step) => roundWeight(139.4, step))).toEqual([
+    139.5, 139, 140, 140, 140, 140,
+  ])
+  expect(roundWeight(1.8, 5)).toBe(5)
+  const heavy = exercise({ top_set: topSet(1, 10) })
+  // 10% below the rounded top set of 140 kg.
+  expect(loadText(heavy, 150, 2.5)).toBe('10% lighter than the top set (about 125 kg)')
+  // A logged weight is kept as it is when there is no drop.
+  expect(lighterWeight(101.25, 0, 5)).toBe(101.25)
 })
 
 test('weights can have a decimal comma', () => {

@@ -39,22 +39,32 @@ export const setsText = (exercise: PlannedExercise) =>
 
 export const repsLeftText = (rpe: number) => `${plural(10 - rpe, 'rep')} left`
 
-/** Rounds a weight in kg to half a kilo. */
-export const roundWeight = (weight: number) => Math.round(weight * 2) / 2
+/** Rounds a weight in kg to the nearest one that can be loaded, but never to nothing. */
+export const roundWeight = (weight: number, increment: number) =>
+  Math.max(1, Math.round(weight / increment)) * increment
 
 /** The weight in kg at a percentage of the 1RM. */
-const percentOf = (oneRepMax: number, percent: number) => roundWeight((oneRepMax * percent) / 100)
+const percentOf = (oneRepMax: number, percent: number, increment: number) =>
+  roundWeight((oneRepMax * percent) / 100, increment)
 
 /** A percentage of the 1RM, with the weight if the 1RM is known. */
-export const percentText = (percent: number, oneRepMax?: number) =>
+export const percentText = (
+  percent: number,
+  oneRepMax: number | undefined,
+  increment: number,
+) =>
   oneRepMax === undefined
     ? `${percent}% of 1RM`
-    : `${percentOf(oneRepMax, percent)} kg (${percent}% of 1RM)`
+    : `${percentOf(oneRepMax, percent, increment)} kg (${percent}% of 1RM)`
 
 /** How heavy the sets that aren't the top set are, in kg too if the 1RM is known. */
-export function loadText(exercise: PlannedExercise, oneRepMax?: number): string {
+export function loadText(
+  exercise: PlannedExercise,
+  oneRepMax: number | undefined,
+  increment: number,
+): string {
   const percent = exercise.percent_of_one_rep_max
-  const effort = percent === null ? '1–3 reps left' : percentText(percent, oneRepMax)
+  const effort = percent === null ? '1–3 reps left' : percentText(percent, oneRepMax, increment)
   const drop = exercise.top_set?.backoff_drop_percent ?? null
   if (isVolumeTopSet(exercise)) return 'same weight as the top set'
   if (drop === null) return effort
@@ -64,13 +74,13 @@ export function loadText(exercise: PlannedExercise, oneRepMax?: number): string 
   const kilos =
     oneRepMax === undefined || top === undefined || drop === 0
       ? ''
-      : ` (about ${lighterWeight(percentOf(oneRepMax, top), drop)} kg)`
+      : ` (about ${lighterWeight(percentOf(oneRepMax, top, increment), drop, increment)} kg)`
   return `${weight} the top set${kilos}${percent === null ? `, ${effort}` : ''}`
 }
 
-/** The weight for sets that are lighter than a top set of `weight`, to half a kilo. */
-export const lighterWeight = (weight: number, dropPercent: number) =>
-  dropPercent === 0 ? weight : roundWeight(weight * (1 - dropPercent / 100))
+/** The weight for sets that are lighter than a top set of `weight`, rounded to one that can be loaded. */
+export const lighterWeight = (weight: number, dropPercent: number, increment: number) =>
+  dropPercent === 0 ? weight : roundWeight(weight * (1 - dropPercent / 100), increment)
 
 /** Reads a number typed with a decimal point or comma. */
 export function parseNumber(text: string): number | undefined {
