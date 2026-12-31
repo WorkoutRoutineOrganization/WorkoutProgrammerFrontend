@@ -255,6 +255,19 @@ export interface Adherence {
   last_workout: { week: number; day: Day } | null
   /** Up to the last workout. Later ones aren't due yet. */
   weeks: LiftAdherence[][]
+  off_target: OffTarget[]
+}
+
+/** A lift whose latest logged RPEs were all too high or all too low. */
+export interface OffTarget {
+  exercise: string
+  rpe_difference: number
+  /** How many workouts that is the average of. */
+  workouts: number
+  /** How the top sets compared with the plan, or `null` if that isn't known. */
+  work: 'less' | 'as_planned' | 'more' | null
+  /** Speed and technique limit the lift, so it shouldn't be taken to failure. */
+  is_fast: boolean
 }
 
 export interface ProgramCoverage {

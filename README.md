@@ -30,7 +30,7 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **History:** everything logged for an exercise, in every program.
 - **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power, hypertrophy or strength endurance. They change while a program is being made. A saved program can also show only the logged sets.
 - **How heavy it is:** the average intensity, the reps at 80% and 90% or more, and the INOL of each lift. Charts compare the weeks, for one lift or all of them, and tapping a week shows the INOL of its workouts. A saved program can also show the logged sets.
-- **Plan against reality:** the share of planned sets done, and how far the logged RPE is from its target, for each lift and week.
+- **Plan against reality:** the share of planned sets done, and how far the logged RPE is from its target, for each lift and week. When a lift's RPE is at least 1 off in three workouts in a row, it suggests how to find out whether the weight or the rating is wrong.
 - **A guide next to the diagrams:** what each number means, and values to aim for with how well they are supported. On a phone it opens above them. Both the guide and the values can be hidden, and the browser remembers it.
 - **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
 

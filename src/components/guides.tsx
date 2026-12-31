@@ -6,6 +6,7 @@ import type { Metric } from './GuidedPanel.tsx'
 
 const POWERLIFTERS = 'https://pubmed.ncbi.nlm.nih.gov/34527944/'
 const VOLUME = 'https://sportrxiv.org/index.php/server/preprint/view/460'
+const PRILEPIN = 'https://liftvault.com/resources/prilepins-table-inol/'
 const LOADS = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/'
 
 export const COVERAGE_GUIDE: Record<Shown, Metric> = {
@@ -118,8 +119,8 @@ export const HEAVINESS_GUIDE: Metric[] = [
         For one lift,{' '}
         <a href="https://www.elitefts.com/wp/wp-content/uploads/2022/03/Hristove-article.pdf">
           Hristo Hristov
-        </a>{' '}
-        suggests 0.4 to 1 in a workout, or 1 to 2 when building up. In a week, under 2 is easy, 2
+        </a>
+        , a coach, suggests 0.4 to 1 in a workout, or 1 to 2 when building up. In a week, under 2 is easy, 2
         to 3 is tough, and 3 to 4 is brutal and only for a short time. These limits aren&rsquo;t
         for the sum of all lifts.
       </>
@@ -145,7 +146,9 @@ export const HEAVINESS_GUIDE: Metric[] = [
       <>
         The least that still helps is about{' '}
         <a href={POWERLIFTERS}>3 to 6 sets of 1 to 5 reps above 80% a week</a> for each powerlift.
-        This comes from 25 powerlifters and their coaches, and doesn&rsquo;t cover Olympic lifts.
+        This comes from 25 powerlifters and their coaches. For Olympic lifts,{' '}
+        <a href={PRILEPIN}>Prilepin&rsquo;s chart</a> gives a rule of thumb: 10 to 20 reps for one
+        lift in a workout at 80 to 89%.
       </>
     ),
     evidence: 'limited',
@@ -153,8 +156,14 @@ export const HEAVINESS_GUIDE: Metric[] = [
   {
     name: 'Reps at 90% or more',
     about: 'The part of those reps that is close to a max.',
-    aim: 'We found no tested number of these reps to aim for.',
-    evidence: 'none',
+    aim: (
+      <>
+        4 to 10 reps for one lift in a workout, from <a href={PRILEPIN}>Prilepin&rsquo;s chart</a>.
+        It sums up what successful Soviet-era weightlifters did, and wasn&rsquo;t tested against
+        other amounts. Not every week needs them.
+      </>
+    ),
+    evidence: 'coach',
   },
 ]
 
@@ -190,7 +199,8 @@ export const ADHERENCE_GUIDE: Metric[] = [
         Around 0. Less than 1 off says little, because people misjudge the reps they have left by{' '}
         <a href="https://sportrxiv.org/index.php/server/preprint/view/67">about 1 on average</a>.
         If it keeps rising while the weights follow the plan, you may be tired, or the 1RM may be
-        too high. That is our reasoning, not a tested rule.
+        too high. That is our reasoning, not a tested rule. When a lift is at least 1 off in three
+        workouts in a row, this section suggests what to do.
       </>
     ),
     evidence: 'none',

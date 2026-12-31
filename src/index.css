@@ -1239,6 +1239,18 @@ form .fields input::placeholder {
   border-left-color: var(--blue);
 }
 
+.rpe-advice {
+  margin: 0;
+}
+
+.rpe-advice :is(ol, ul) {
+  padding-left: 1.2rem;
+}
+
+.rpe-advice ol {
+  margin-top: 0.4rem;
+}
+
 @media (min-width: 56rem) {
   .guided.open {
     grid-template-columns: minmax(0, 1fr) 16rem;

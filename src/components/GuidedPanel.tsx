@@ -8,7 +8,7 @@ export type Evidence = 'studies' | 'limited' | 'coach' | 'none'
 const EVIDENCE_TEXTS: Record<Evidence, string> = {
   studies: 'Supported by studies',
   limited: 'Limited evidence',
-  coach: 'One coach’s rule of thumb',
+  coach: 'Coaching rule of thumb',
   none: 'No tested target',
 }
 

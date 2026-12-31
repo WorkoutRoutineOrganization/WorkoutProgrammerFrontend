@@ -5,10 +5,12 @@ import { adherenceOf, liftNames, shareDone, signed } from '../lib/heaviness.ts'
 import { GuidedPanel } from './GuidedPanel.tsx'
 import { ADHERENCE_GUIDE, ADHERENCE_NOTES } from './guides.tsx'
 import { PlanFilters } from './PlanFilters.tsx'
+import { RpeAdvice } from './RpeAdvice.tsx'
 import { WeekColumns } from './WeekColumns.tsx'
 
 /** How the logs of a saved program compare with its plan. */
-export function AdherencePanel({ adherence: { last_workout, weeks } }: { adherence: Adherence }) {
+export function AdherencePanel({ adherence }: { adherence: Adherence }) {
+  const { last_workout, weeks, off_target } = adherence
   const [week, setWeek] = useState<number>()
   const [chosenLift, setLift] = useState('')
   if (!last_workout) {
@@ -78,6 +80,9 @@ export function AdherencePanel({ adherence: { last_workout, weeks } }: { adheren
           })}
         </tbody>
       </table>
+      {off_target.map((lift) => (
+        <RpeAdvice key={lift.exercise} lift={lift} />
+      ))}
       {weeks.length > 1 && (
         <section className="week-bars" aria-label="Week by week">
           <div className="title">
