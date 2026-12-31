@@ -341,6 +341,28 @@ export interface Settings {
   weight_increment_kg: number
 }
 
+/** Whether the user could still talk during cardio. */
+export type Effort = 'easy' | 'hard'
+
+export interface NewCardioLog {
+  performed_on: string
+  activity: string
+  minutes: number
+  effort: Effort
+  distance_km?: number
+  average_heart_rate?: number
+}
+
+export interface CardioLog {
+  id: number
+  performed_on: string
+  activity: string
+  minutes: number
+  effort: Effort
+  distance_km: number | null
+  average_heart_rate: number | null
+}
+
 const SERVER_LOST = "Couldn't reach the server. Check that it is running."
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -490,3 +512,10 @@ export const deleteOneRepMax = (exercise: string) =>
 
 export const deleteRegularSets = (id: number) =>
   request<void>('DELETE', `/api/regular-sets/${id}`)
+
+/** All cardio sessions, newest first. */
+export const listCardio = () => request<CardioLog[]>('GET', '/api/cardio')
+
+export const logCardio = (log: NewCardioLog) => request<CardioLog>('POST', '/api/cardio', log)
+
+export const deleteCardio = (id: number) => request<void>('DELETE', `/api/cardio/${id}`)

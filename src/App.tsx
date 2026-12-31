@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router'
+import { CardioPage } from './pages/CardioPage.tsx'
 import { ExercisesPage } from './pages/ExercisesPage.tsx'
 import { HistoryPage } from './pages/HistoryPage.tsx'
 import { NewBlockPage } from './pages/NewBlockPage.tsx'
@@ -15,6 +16,7 @@ export function App() {
           <NavLink to="/" end>
             Programs
           </NavLink>
+          <NavLink to="/cardio">Cardio</NavLink>
           <NavLink to="/history">History</NavLink>
           <NavLink to="/exercises">Exercises</NavLink>
         </nav>
@@ -26,6 +28,7 @@ export function App() {
           <Route path="programs/:id/new-block" element={<NewBlockPage />} />
           <Route path="programs/:id" element={<ProgramPage />} />
           <Route path="programs/:id/weeks/:week/:day" element={<WorkoutPage />} />
+          <Route path="cardio" element={<CardioPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="exercises" element={<ExercisesPage />} />
           <Route path="*" element={<h1>Page not found</h1>} />
