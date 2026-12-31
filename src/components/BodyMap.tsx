@@ -1,5 +1,4 @@
-import type { Muscle, SetCounts } from '../api.ts'
-import type { ShownQuality } from '../lib/coverage.ts'
+import type { Muscle } from '../api.ts'
 import { MUSCLE_NAMES, shade } from '../lib/coverage.ts'
 
 // Half of each figure, which is mirrored for the other half. The middle is at x = 50.
@@ -43,21 +42,21 @@ const BACK: Shapes = [
 ]
 
 interface Props {
-  muscles: Record<Muscle, SetCounts>
-  quality: ShownQuality
+  /** Weekly sets, or minutes of mobility. */
+  values: Record<Muscle, number>
   chosen?: Muscle
   onChoose: (muscle: Muscle) => void
 }
 
-/** A body from both sides, where muscles with more sets stand out more. */
-export function BodyMap({ muscles, quality, chosen, onChoose }: Props) {
+/** A body from both sides, where muscles with more work stand out more. */
+export function BodyMap({ values, chosen, onChoose }: Props) {
   const half = (shapes: Shapes) =>
     shapes.map(([muscle, path], index) =>
       muscle ? (
         <path
           key={index}
           d={path}
-          className={`muscle shade-${shade(muscles[muscle][quality])} ${muscle === chosen ? 'chosen' : ''}`}
+          className={`muscle shade-${shade(values[muscle])} ${muscle === chosen ? 'chosen' : ''}`}
           onPointerEnter={() => onChoose(muscle)}
           onClick={() => onChoose(muscle)}
         >

@@ -6,12 +6,14 @@ import { addWeek, createProgram, saveProgram } from '../api.ts'
 import type { Draft } from '../lib/draft.ts'
 import { FOLLOWED_INTENSITIES, newExercise, toSettings, withMethod } from '../lib/draft.ts'
 import { INTENSITY_NAMES, capitalize } from '../lib/format.ts'
+import { trainingDays } from '../lib/mobility.ts'
 import { forgetDraft, keepDraft, keptDraft } from '../lib/keptDraft.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 import { ExerciseEditor } from './ExerciseEditor.tsx'
 import { Plates } from './IntensityLabel.tsx'
 import { LiveCoverage } from './LiveCoverage.tsx'
+import { MobilityEditor } from './MobilityEditor.tsx'
 import { ProgramWeeks } from './ProgramWeeks.tsx'
 import { ErrorText } from './Status.tsx'
 
@@ -208,6 +210,16 @@ export function ProgramForm({ draftKey, start, notes, block }: FormProps) {
           >
             Add exercise
           </button>
+
+          <h2>Mobility (optional)</h2>
+          <p className="muted">
+            Pick one to three positions that limit your lifts. They are the same every week.
+          </p>
+          <MobilityEditor
+            mobility={draft.mobility}
+            trainingDays={trainingDays(exercises)}
+            onChange={(mobility) => change({ ...draft, mobility })}
+          />
 
           <div className="buttons end">
             <button className="primary">{block ? 'Preview block' : 'Preview program'}</button>

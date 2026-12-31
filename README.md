@@ -26,6 +26,7 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **Kilos:** enter a 1RM for each lift in a saved program, and its percentages are shown as weights too. Choose the smallest weight step you can load, and they are rounded to it.
 - **Emerging strategies:** instead of planning every week, repeat one until your lifts stop going up. The program page shows the estimated 1RMs and suggests when to repeat the week, take an easier one, or start a new block. Nothing is added until you tap it.
 - **Cardio:** log a session with its activity, minutes, and whether it was easy or hard. The page adds up the last eight weeks, next to the 150 minutes a week that the [World Health Organization](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/) recommends as a minimum.
+- **Mobility:** pick positions such as ankles or overhead, each with an assisted, bodyweight or loaded drill after the lifts. Tick drills off with one tap. A Mobility view in the diagrams shows the minutes a week for each position and muscle.
 - **History:** everything logged for an exercise, in every program.
 - **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power, hypertrophy or strength endurance. They change while a program is being made. A saved program can also show only the logged sets.
 - **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
@@ -45,6 +46,8 @@ Some behaviour to know about:
 - **How weeks are decided is chosen once.** A saved program keeps its method. A new program made from it can use the other one.
 - **"Train" opens the workout after the last logged one**, or the last logged one if it isn't finished. Skipped workouts before it stay skipped.
 - **An unfinished new program is kept in the browser tab** until it is saved or the tab is closed.
+- **Skipped mobility doesn't leave a workout unfinished.** It can only be planned on days with exercises.
+- **The weight of a loaded drill starts at the last one used for it.** Change it before tapping Done.
 - **History only lists exercises that have a logged top set.** Others can be found by typing their name, because the API has no list of them.
 
 ## Layout

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { OneRepMax, Program, Workout } from '../api.ts'
 import { blockText } from '../lib/emerging.ts'
 import { capitalize } from '../lib/format.ts'
+import { doseText } from '../lib/mobility.ts'
 import { findMax } from '../lib/oneRepMax.ts'
 import { IntensityLabel, Plates } from './IntensityLabel.tsx'
 import { PlannedSets } from './PlannedSets.tsx'
@@ -53,6 +54,18 @@ export function ProgramWeeks({ program, week, onWeek, maxes, workoutAction }: Pr
                 <PlannedSets exercise={exercise} oneRepMax={findMax(maxes, exercise.name)} />
               </div>
             ))}
+            {workout.mobility && (
+              <div>
+                <h4>Mobility</h4>
+                <ul className="planned-drills">
+                  {workout.mobility.map((drill) => (
+                    <li key={drill.position}>
+                      {drill.name}, {doseText(drill.sets, drill)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </article>
         ))}
       </div>

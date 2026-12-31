@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import type { OneRepMax, PlannedPlace, ProgramWithLogs, Workout } from '../api.ts'
+import type { Day, OneRepMax, ProgramWithLogs, Workout } from '../api.ts'
 import { getProgramWithLogs } from '../api.ts'
 import { IntensityLabel } from '../components/IntensityLabel.tsx'
+import { MobilityCard } from '../components/MobilityCard.tsx'
 import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { PlannedSets } from '../components/PlannedSets.tsx'
 import { RegularSetsCard } from '../components/RegularSetsCard.tsx'
@@ -76,10 +77,11 @@ const withLog = <T extends { id: number }>(logs: T[], log: T) => [
 
 function WorkoutLogs({ data, week, workout, maxes, update }: LogsProps) {
   const { day } = workout
-  const { saved, topSets, regularSets } = data
+  const { saved, topSets, regularSets, mobility } = data
+  const isHere = (log: { week: number; day: Day }) => log.week === week && log.day === day
   const [date, setDate] = useState(() => {
-    const isHere = (log: PlannedPlace) => log.week === week && log.day === day
-    return (topSets.find(isHere) ?? regularSets.find(isHere))?.performed_on ?? today()
+    const log = topSets.find(isHere) ?? regularSets.find(isHere) ?? mobility.find(isHere)
+    return log?.performed_on ?? today()
   })
 
   return (
@@ -125,6 +127,22 @@ function WorkoutLogs({ data, week, workout, maxes, update }: LogsProps) {
           </article>
         )
       })}
+      {workout.mobility && (
+        <MobilityCard
+          programId={saved.id}
+          week={week}
+          day={day}
+          date={date}
+          drills={workout.mobility}
+          logs={mobility.filter(isHere)}
+          onChange={(logs) =>
+            update((data) => ({
+              ...data,
+              mobility: [...data.mobility.filter((log) => !isHere(log)), ...logs],
+            }))
+          }
+        />
+      )}
     </>
   )
 }

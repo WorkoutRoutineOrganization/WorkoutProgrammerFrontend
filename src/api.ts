@@ -23,6 +23,17 @@ export type Intensity =
 export type Volume = 'low' | 'medium' | 'high'
 export type Goal = 'competition' | 'max_power' | 'general_strength' | 'bodybuilding'
 
+/** A joint moving in one direction, which mobility drills work on. */
+export type Position =
+  | 'ankles'
+  | 'deep_squat'
+  | 'hips_apart'
+  | 'hips_front'
+  | 'hamstrings'
+  | 'overhead'
+/** How far a mobility drill is on the way from easy to hard. */
+export type Step = 'assisted' | 'bodyweight' | 'loaded'
+
 export interface RepRange {
   min: number
   max: number
@@ -82,12 +93,20 @@ export interface ExercisePlan {
 /** How the weeks of a program are decided: all in advance, or by how it goes. */
 export type Method = 'planned_weeks' | 'emerging_strategies'
 
+export interface MobilityPlan {
+  position: Position
+  step: Step
+  /** Only days that have exercises. */
+  days: Day[]
+}
+
 export interface ProgramSettings {
   /** Without it, all weeks are planned in advance. */
   method?: Method
   /** For emerging strategies, only the week to repeat. */
   weeks: WeekSettings[]
   exercises: ExercisePlan[]
+  mobility?: MobilityPlan[]
 }
 
 export interface TopSet {
@@ -112,9 +131,30 @@ export interface PlannedExercise {
   percent_of_one_rep_max: number | null
 }
 
+/** A mobility drill, to do after the exercises. */
+export interface Drill {
+  position: Position
+  step: Step
+  name: string
+  cue: string
+  sets: number
+  /** The slow reps in each set, or `null` for a hold. */
+  reps: number | null
+  /** For one side, if it is done for each. */
+  seconds_per_set: number
+  per_side: boolean
+}
+
+export interface PositionDrills {
+  position: Position
+  muscles: Muscle[]
+  drills: Drill[]
+}
+
 export interface Workout {
   day: Day
   exercises: PlannedExercise[]
+  mobility?: Drill[]
 }
 
 /** Where a week is in a program that follows emerging strategies. */
@@ -159,6 +199,14 @@ export interface Coverage {
   total: SetCounts
   /** Sets count as half for muscles that only assist. */
   muscles: Record<Muscle, SetCounts>
+  mobility: MobilityMinutes
+}
+
+/** Minutes of mobility drills. Only one side counts. */
+export interface MobilityMinutes {
+  positions: Record<Position, number>
+  /** For the muscles that the positions stretch. */
+  muscles: Record<Muscle, number>
 }
 
 export interface WeeksCoverage {
@@ -222,6 +270,32 @@ export interface NewRegularSetLog extends PlannedPlace {
   reps: number
   last_set_reps?: number
   last_set_rpe?: number
+}
+
+interface MobilityPlace {
+  week: number
+  day: Day
+  position: Position
+}
+
+export interface NewMobilityLog extends MobilityPlace {
+  performed_on: string
+  sets_done: number
+  /** Only for loaded drills, which need it. */
+  weight_kg?: number
+}
+
+export interface MobilityLog extends MobilityPlace {
+  id: number
+  program_id: number | null
+  program_name: string | null
+  performed_on: string
+  step: Step
+  name: string
+  planned_sets: number
+  seconds_per_set: number
+  sets_done: number
+  weight_kg: number | null
 }
 
 /** The most a user can lift once in an exercise, as they entered it. */
@@ -376,15 +450,17 @@ export interface ProgramWithLogs {
   saved: SavedProgram
   topSets: TopSetLog[]
   regularSets: RegularSetLog[]
+  mobility: MobilityLog[]
 }
 
 export async function getProgramWithLogs(id: string): Promise<ProgramWithLogs> {
-  const [saved, topSets, regularSets] = await Promise.all([
+  const [saved, topSets, regularSets, mobility] = await Promise.all([
     getProgram(id),
     request<TopSetLog[]>('GET', `/api/programs/${id}/top-sets`),
     request<RegularSetLog[]>('GET', `/api/programs/${id}/regular-sets`),
+    request<MobilityLog[]>('GET', `/api/programs/${id}/mobility`),
   ])
-  return { saved, topSets, regularSets }
+  return { saved, topSets, regularSets, mobility }
 }
 
 export const logTopSet = (programId: number, log: NewTopSetLog) =>
@@ -398,6 +474,18 @@ export const logSetsDone = (
 
 export const logRegularSets = (programId: number, log: NewRegularSetLog) =>
   request<RegularSetLog>('PUT', `/api/programs/${programId}/regular-sets`, log)
+
+/** Every position with its mobility drills. */
+export const listPositionDrills = () => request<PositionDrills[]>('GET', '/api/mobility/drills')
+
+export const logMobility = (programId: number, log: NewMobilityLog) =>
+  request<MobilityLog>('PUT', `/api/programs/${programId}/mobility`, log)
+
+/** A position's logged drills from every program, newest first. */
+export const listMobility = (position: Position) =>
+  request<MobilityLog[]>('GET', `/api/mobility${query('position', position)}`)
+
+export const deleteMobility = (id: number) => request<void>('DELETE', `/api/mobility/${id}`)
 
 export const listTopSets = (exercise: string) =>
   request<TopSetLog[]>('GET', `/api/top-sets${query('exercise', exercise)}`)
