@@ -213,6 +213,61 @@ export interface WeeksCoverage {
   weeks: Coverage[]
   /** Exercises that have no muscles in the exercise list. */
   not_counted: string[]
+  /** How heavy each lift is, for each week. */
+  heaviness: LiftHeaviness[][]
+}
+
+/** How heavy a lift is in one week. Only sets with a percentage of the 1RM are included. */
+export interface LiftHeaviness {
+  exercise: string
+  reps: number
+  /** `null` without any reps. */
+  average_percent: number | null
+  reps_at_80: number
+  /** These are also in `reps_at_80`. */
+  reps_at_90: number
+  /** The reps divided by 100 minus the percentage, added up over the sets. */
+  inol: number
+  /** Only the workouts with some INOL. */
+  workouts: { day: Day; inol: number }[]
+  /** Sets that aren't included, because the plan has no percentage for them. */
+  sets_without_percent: number
+  /** Logged sets that aren't included, because the lift has no 1RM. */
+  sets_without_one_rep_max: number
+}
+
+/** How the logs of a lift compare with the plan in one week. */
+export interface LiftAdherence {
+  exercise: string
+  planned_sets: number
+  /** Never more than planned. */
+  sets_done: number
+  extra_sets: number
+  /** They may have been skipped or not written down. */
+  sets_not_logged: number
+  /** The logged RPE minus the target, on average, or `null` without any. */
+  rpe_difference: number | null
+  rpe_count: number
+}
+
+export interface Adherence {
+  /** The last one with a log, or `null` if nothing is logged. */
+  last_workout: { week: number; day: Day } | null
+  /** Up to the last workout. Later ones aren't due yet. */
+  weeks: LiftAdherence[][]
+  off_target: OffTarget[]
+}
+
+/** A lift whose latest logged RPEs were all too high or all too low. */
+export interface OffTarget {
+  exercise: string
+  rpe_difference: number
+  /** How many workouts that is the average of. */
+  workouts: number
+  /** How the top sets compared with the plan, or `null` if that isn't known. */
+  work: 'less' | 'as_planned' | 'more' | null
+  /** Speed and technique limit the lift, so it shouldn't be taken to failure. */
+  is_fast: boolean
 }
 
 export interface ProgramCoverage {
@@ -418,6 +473,9 @@ export const coverProgram = (settings: ProgramSettings) =>
 
 export const getProgramCoverage = (id: string) =>
   request<ProgramCoverage>('GET', `/api/programs/${id}/coverage`)
+
+export const getAdherence = (id: string) =>
+  request<Adherence>('GET', `/api/programs/${id}/adherence`)
 
 export const listPrograms = () => request<ProgramSummary[]>('GET', '/api/programs')
 
