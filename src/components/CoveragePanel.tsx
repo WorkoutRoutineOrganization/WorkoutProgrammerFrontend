@@ -20,7 +20,9 @@ import {
 import { plural } from '../lib/format.ts'
 import { POSITIONS, POSITION_NAMES, hasMobility } from '../lib/mobility.ts'
 import { BodyMap } from './BodyMap.tsx'
+import { PlanFilters } from './PlanFilters.tsx'
 import { Radar } from './Radar.tsx'
+import { WeekColumns } from './WeekColumns.tsx'
 
 // Muscles that are often trained together are next to each other. A muscle between two
 // without sets becomes a thin spike, which is easy to miss.
@@ -95,36 +97,14 @@ export function CoveragePanel({ planned, done }: Props) {
 
   return (
     <div className="card coverage">
-      <div className="coverage-filters">
-        {done && (
-          <div className="segments" role="group" aria-label="Planned or done">
-            <button type="button" aria-pressed={!isDone} onClick={() => setShowsDone(false)}>
-              Planned
-            </button>
-            <button type="button" aria-pressed={isDone} onClick={() => setShowsDone(true)}>
-              Done
-            </button>
-          </div>
-        )}
-        {source.weeks.length > 1 && (
-          <select
-            aria-label="Weeks to show"
-            value={week ?? ''}
-            onChange={({ target }) =>
-              setChosenWeek(target.value === '' ? undefined : Number(target.value))
-            }
-          >
-            <option value="">
-              {isDone ? 'Average of the logged weeks' : 'Average of all weeks'}
-            </option>
-            {source.weeks.map((_, index) => (
-              <option key={index} value={index + 1}>
-                Week {index + 1}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      <PlanFilters
+        weekCount={source.weeks.length}
+        week={week}
+        onWeek={setChosenWeek}
+        allWeeks={isDone ? 'Average of the logged weeks' : 'Average of all weeks'}
+        isDone={isDone}
+        onDone={done && setShowsDone}
+      />
 
       {!shown ? (
         <p>Nothing is logged yet. Log a workout to see what it trained.</p>
@@ -308,7 +288,7 @@ export function CoveragePanel({ planned, done }: Props) {
           planned={planned}
           done={isDone ? done : undefined}
           week={week}
-          onWeek={(number) => setChosenWeek(number === week ? undefined : number)}
+          onWeek={setChosenWeek}
         />
       )}
       <HowSetsCount />
@@ -320,7 +300,7 @@ interface WeekBarsProps {
   planned: WeeksCoverage
   done?: WeeksCoverage
   week?: number
-  onWeek: (week: number) => void
+  onWeek: (week?: number) => void
 }
 
 const BAR_QUALITIES = QUALITIES.filter((quality) => quality !== 'sets')
@@ -332,7 +312,6 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
     1,
     ...all.flatMap(({ total }) => BAR_QUALITIES.map((quality) => total[quality])),
   )
-  const hasNumbers = planned.weeks.length <= 8
   const height = (sets: number) => ({ height: `${(sets / highest) * 100}%` })
   return (
     <section className="week-bars" aria-label="Sets in each week">
@@ -342,36 +321,26 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
         {done && ' The pale bars are what was planned.'}
       </p>
       {BAR_QUALITIES.map((quality) => (
-        <div key={quality}>
-          <h4>{QUALITY_NAMES[quality]}</h4>
-          <div className="bars">
-            {planned.weeks.map(({ total }, index) => {
-              const number = index + 1
-              const plannedSets = total[quality]
-              const sets = done ? done.weeks[index].total[quality] : plannedSets
-              const label = done
-                ? `${setsNumber(sets)} of ${setsNumber(plannedSets)}`
-                : setsNumber(sets)
-              return (
-                <button
-                  key={number}
-                  type="button"
-                  aria-pressed={number === week}
-                  aria-label={`Week ${number}: ${label} sets`}
-                  title={`Week ${number}: ${label} sets`}
-                  onClick={() => onWeek(number)}
-                >
-                  {hasNumbers && <span>{setsNumber(sets)}</span>}
-                  <span className="track">
-                    {done && <span className="bar pale" style={height(plannedSets)} />}
-                    <span className="bar" style={height(sets)} />
-                  </span>
-                  {hasNumbers && <span className="muted">{number}</span>}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <WeekColumns
+          key={quality}
+          title={QUALITY_NAMES[quality]}
+          week={week}
+          onWeek={onWeek}
+          columns={planned.weeks.map(({ total }, index) => {
+            const plannedSets = total[quality]
+            const sets = done ? done.weeks[index].total[quality] : plannedSets
+            return {
+              text: setsNumber(sets),
+              label: `${setsNumber(sets)}${done ? ` of ${setsNumber(plannedSets)}` : ''} sets`,
+              marks: (
+                <>
+                  {done && <span className="bar pale" style={height(plannedSets)} />}
+                  <span className="bar" style={height(sets)} />
+                </>
+              ),
+            }
+          })}
+        />
       ))}
     </section>
   )

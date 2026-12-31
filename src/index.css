@@ -1062,6 +1062,72 @@ form .fields input::placeholder {
   background: light-dark(#ccd2d8, #3d4751);
 }
 
+.point {
+  position: absolute;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  background: light-dark(#2370cd, #338ced);
+}
+
+.point.pale {
+  background: var(--surface);
+  border: 2px solid var(--muted);
+}
+
+:is(.bar, .swatch).from-80 {
+  background: light-dark(#84b9f3, #1757ac);
+}
+
+:is(.bar, .swatch).from-90 {
+  background: light-dark(#0e3d7e, #b6d5f8);
+}
+
+.zero {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--control-line);
+}
+
+.track:has(.zero) {
+  border-bottom-color: transparent;
+}
+
+.bar.above {
+  inset: auto 0 50%;
+  background: var(--red);
+}
+
+.bar.below {
+  inset: 50% 0 auto;
+  border-radius: 0 0 4px 4px;
+  background: var(--blue);
+}
+
+.week-bars .title select {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Rows with a few numbers for each lift. */
+:is(.heaviness, .adherence) tbody :is(th, td) {
+  padding: 0.4rem 1px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.heaviness, .adherence) tbody th .muted {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.workout-inol {
+  margin-top: 0.5rem;
+  padding-left: 1.2rem;
+}
+
 .coverage details ul {
   padding-left: 1.2rem;
 }
@@ -1101,6 +1167,10 @@ form .fields input::placeholder {
 
   .coverage thead th:first-child {
     width: 4.9rem;
+  }
+
+  .heaviness thead th:first-child {
+    width: 28%;
   }
 
   .coverage thead span {

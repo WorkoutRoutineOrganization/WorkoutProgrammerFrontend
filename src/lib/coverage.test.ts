@@ -36,7 +36,7 @@ const week = (quads: number, ankles = 0): Coverage => ({
   },
 })
 
-const coverage: WeeksCoverage = { weeks: [week(4), week(0), week(9)], not_counted: [] }
+const coverage: WeeksCoverage = { weeks: [week(4), week(0), week(9)], not_counted: [], heaviness: [] }
 
 test('averages only the chosen weeks', () => {
   expect(weeksWithWork(coverage)).toEqual([1, 3])
@@ -59,7 +59,7 @@ test('the rings of a chart fit the highest number', () => {
 })
 
 test('mobility is averaged in minutes, apart from the sets', () => {
-  const coverage: WeeksCoverage = { weeks: [week(4, 6), week(0, 2), week(0)], not_counted: [] }
+  const coverage: WeeksCoverage = { weeks: [week(4, 6), week(0, 2), week(0)], not_counted: [], heaviness: [] }
   expect(weeksWithWork(coverage)).toEqual([1, 2])
   const average = averageWeek(coverage, [1, 2])
   expect(average.mobility.positions.ankles).toBe(4)
