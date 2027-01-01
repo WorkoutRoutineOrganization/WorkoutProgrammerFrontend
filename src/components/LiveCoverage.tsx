@@ -4,6 +4,7 @@ import { coverProgram } from '../api.ts'
 import { errorMessage } from '../lib/useLoad.ts'
 import { onTrainingDays } from '../lib/mobility.ts'
 import { CoveragePanel } from './CoveragePanel.tsx'
+import { HeavinessPanel } from './HeavinessPanel.tsx'
 
 /** What a program trains while it is being made, without the unfinished exercises. */
 export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
@@ -43,7 +44,13 @@ export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
       ) : error ? (
         <p className="muted">Can&rsquo;t be shown yet: {error}</p>
       ) : (
-        coverage && <CoveragePanel planned={coverage} />
+        coverage && (
+          <>
+            <CoveragePanel planned={coverage} />
+            <h2>How heavy it is so far</h2>
+            <HeavinessPanel planned={coverage.heaviness} />
+          </>
+        )
       )}
     </section>
   )

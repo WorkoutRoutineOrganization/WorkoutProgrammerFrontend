@@ -1062,7 +1062,73 @@ form .fields input::placeholder {
   background: light-dark(#ccd2d8, #3d4751);
 }
 
-.coverage details ul {
+.point {
+  position: absolute;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  background: light-dark(#2370cd, #338ced);
+}
+
+.point.pale {
+  background: var(--surface);
+  border: 2px solid var(--muted);
+}
+
+:is(.bar, .swatch).from-80 {
+  background: light-dark(#84b9f3, #1757ac);
+}
+
+:is(.bar, .swatch).from-90 {
+  background: light-dark(#0e3d7e, #b6d5f8);
+}
+
+.zero {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--control-line);
+}
+
+.track:has(.zero) {
+  border-bottom-color: transparent;
+}
+
+.bar.above {
+  inset: auto 0 50%;
+  background: var(--red);
+}
+
+.bar.below {
+  inset: 50% 0 auto;
+  border-radius: 0 0 4px 4px;
+  background: var(--blue);
+}
+
+.week-bars .title select {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Rows with a few numbers for each lift. */
+:is(.heaviness, .adherence) tbody :is(th, td) {
+  padding: 0.4rem 1px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.heaviness, .adherence) tbody th .muted {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.workout-inol {
+  margin-top: 0.5rem;
+  padding-left: 1.2rem;
+}
+
+.guide details ul {
   padding-left: 1.2rem;
 }
 
@@ -1103,6 +1169,10 @@ form .fields input::placeholder {
     width: 4.9rem;
   }
 
+  .heaviness thead th:first-child {
+    width: 28%;
+  }
+
   .coverage thead span {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
@@ -1112,6 +1182,91 @@ form .fields input::placeholder {
 
   .cell {
     line-height: 1.25;
+  }
+}
+
+/* The guide next to the diagrams */
+
+.guided {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.guide {
+  font-size: 0.9rem;
+}
+
+.guide > button {
+  min-height: 2.75rem;
+}
+
+.guide section {
+  margin-top: 1rem;
+}
+
+.guide .check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.guide .check input {
+  flex: none;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.aim {
+  margin-top: 0.4rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--control-line);
+}
+
+.aim.studies {
+  border-left-color: var(--green);
+}
+
+.aim:is(.limited, .coach) {
+  border-left-color: var(--blue);
+}
+
+.rpe-advice {
+  margin: 0;
+}
+
+.rpe-advice :is(ol, ul) {
+  padding-left: 1.2rem;
+}
+
+.rpe-advice ol {
+  margin-top: 0.4rem;
+}
+
+@media (min-width: 56rem) {
+  .guided.open {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 1.5rem;
+  }
+
+  .guided.open .guide {
+    order: 1;
+    border-left: 1px solid var(--line);
+    padding-left: 1.5rem;
+  }
+
+  /* A short guide stays in view next to the long table. */
+  .guided.open .guide.short {
+    position: sticky;
+    top: 1rem;
   }
 }
 
@@ -1374,4 +1529,46 @@ form .fields input::placeholder {
   .cardio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* How a block went */
+
+.block-choice {
+  max-width: 16rem;
+  margin: 0.75rem 0;
+}
+
+.reading {
+  margin: 1rem 0;
+}
+
+.reading h2,
+.answers h2 {
+  margin: 0 0 0.5rem;
+}
+
+.reading .muted {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.answers h2 {
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+.answers .figure {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.answers ul {
+  margin-top: 0.75rem;
+  padding-left: 1.2rem;
 }

@@ -213,6 +213,61 @@ export interface WeeksCoverage {
   weeks: Coverage[]
   /** Exercises that have no muscles in the exercise list. */
   not_counted: string[]
+  /** How heavy each lift is, for each week. */
+  heaviness: LiftHeaviness[][]
+}
+
+/** How heavy a lift is in one week. Only sets with a percentage of the 1RM are included. */
+export interface LiftHeaviness {
+  exercise: string
+  reps: number
+  /** `null` without any reps. */
+  average_percent: number | null
+  reps_at_80: number
+  /** These are also in `reps_at_80`. */
+  reps_at_90: number
+  /** The reps divided by 100 minus the percentage, added up over the sets. */
+  inol: number
+  /** Only the workouts with some INOL. */
+  workouts: { day: Day; inol: number }[]
+  /** Sets that aren't included, because the plan has no percentage for them. */
+  sets_without_percent: number
+  /** Logged sets that aren't included, because the lift has no 1RM. */
+  sets_without_one_rep_max: number
+}
+
+/** How the logs of a lift compare with the plan in one week. */
+export interface LiftAdherence {
+  exercise: string
+  planned_sets: number
+  /** Never more than planned. */
+  sets_done: number
+  extra_sets: number
+  /** They may have been skipped or not written down. */
+  sets_not_logged: number
+  /** The logged RPE minus the target, on average, or `null` without any. */
+  rpe_difference: number | null
+  rpe_count: number
+}
+
+export interface Adherence {
+  /** The last one with a log, or `null` if nothing is logged. */
+  last_workout: { week: number; day: Day } | null
+  /** Up to the last workout. Later ones aren't due yet. */
+  weeks: LiftAdherence[][]
+  off_target: OffTarget[]
+}
+
+/** A lift whose latest logged RPEs were all too high or all too low. */
+export interface OffTarget {
+  exercise: string
+  rpe_difference: number
+  /** How many workouts that is the average of. */
+  workouts: number
+  /** How the top sets compared with the plan, or `null` if that isn't known. */
+  work: 'less' | 'as_planned' | 'more' | null
+  /** Speed and technique limit the lift, so it shouldn't be taken to failure. */
+  is_fast: boolean
 }
 
 export interface ProgramCoverage {
@@ -340,6 +395,54 @@ export interface Progress {
   lifts: LiftProgress[]
 }
 
+/** What was done of one lift or of all of them, compared with the plan. */
+export interface ReportedWork extends Omit<LiftAdherence, 'exercise'> {
+  /**
+   * Sets times reps times weight, in percent of the planned amount. `null` without a 1RM,
+   * or when the plan has no percentages.
+   */
+  volume_percent: number | null
+  weights_compared: number
+  /** How many of them were clearly lighter than planned. */
+  lighter: number
+  /** How many RPEs were at least 1 above the target, and at least 1 below it. */
+  harder: number
+  easier: number
+}
+
+export interface LiftReport extends ReportedWork {
+  exercise: string
+  /** The 1RM was entered or changed after the block began. */
+  is_one_rep_max_newer: boolean
+  /** `null` without a top set that gives an estimate. */
+  strength: {
+    weeks: { week: number; estimated_one_rep_max_kg: number }[]
+    /** The averages of the first and last two weeks. `null` with fewer than four. */
+    first_kg: number | null
+    last_kg: number | null
+    change_percent: number | null
+    outcome: 'up' | 'unclear' | 'down' | null
+    /** The reps of the top sets changed too, which makes the estimates hard to compare. */
+    is_other_reps: boolean
+  } | null
+}
+
+/** How a block went. A program with planned weeks is one block. */
+export interface BlockReport extends ReportedWork {
+  number: number
+  first_week: number
+  last_week: number
+  /** If not, only workouts up to the last logged one count. */
+  is_finished: boolean
+  workouts: number
+  missed_workouts: { week: number; day: Day }[]
+  /** Enough was done to judge the plan by its result. */
+  is_followed: boolean
+  effort: 'unknown' | 'easier' | 'as_planned' | 'harder'
+  result: 'unknown' | 'up' | 'unclear' | 'mixed' | 'down'
+  lifts: LiftReport[]
+}
+
 /** The choices that apply everywhere in the app. */
 export interface Settings {
   weight_increment_kg: number
@@ -418,6 +521,13 @@ export const coverProgram = (settings: ProgramSettings) =>
 
 export const getProgramCoverage = (id: string) =>
   request<ProgramCoverage>('GET', `/api/programs/${id}/coverage`)
+
+export const getAdherence = (id: string) =>
+  request<Adherence>('GET', `/api/programs/${id}/adherence`)
+
+/** The blocks of a program that have logs, oldest first. */
+export const getReport = (id: string) =>
+  request<{ blocks: BlockReport[] }>('GET', `/api/programs/${id}/report`)
 
 export const listPrograms = () => request<ProgramSummary[]>('GET', '/api/programs')
 

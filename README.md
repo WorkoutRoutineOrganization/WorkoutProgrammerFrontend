@@ -29,6 +29,10 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **Mobility:** pick positions such as ankles or overhead, each with an assisted, bodyweight or loaded drill after the lifts. Tick drills off with one tap. A Mobility view in the diagrams shows the minutes a week for each position and muscle.
 - **History:** everything logged for an exercise, in every program.
 - **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power, hypertrophy or strength endurance. They change while a program is being made. A saved program can also show only the logged sets.
+- **How heavy it is:** the average intensity, the reps at 80% and 90% or more, and the INOL of each lift. Charts compare the weeks, for one lift or all of them, and tapping a week shows the INOL of its workouts. A saved program can also show the logged sets.
+- **Plan against reality:** the share of planned sets done, and how far the logged RPE is from its target, for each lift and week. When a lift's RPE is at least 1 off in three workouts in a row, it suggests how to find out whether the weight or the rating is wrong.
+- **Report after a block:** whether it was done, whether it was as hard as planned, and whether the lifts got stronger, each on its own. Then what that suggests, such as following a plan first before changing it. A program with planned weeks is one block.
+- **A guide next to the diagrams:** what each number means, and values to aim for with how well they are supported. On a phone it opens above them. Both the guide and the values can be hidden, and the browser remembers it.
 - **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
 
 Some behaviour to know about:
@@ -43,6 +47,13 @@ Some behaviour to know about:
 - **Cardio doesn't change any program.** It isn't in the muscle diagrams either, because minutes don't translate into sets for a muscle.
 - **The suggested cardio activities are one list**, `ACTIVITIES` in `src/lib/cardio.ts`. Any other name can be typed, and is suggested from then on.
 - **Strength endurance is a choice for each day of an exercise**, instead of a top set. Only exercises suggested for 15 reps or more have it. The rest of about a minute is a hint, and isn't logged.
+- **How heavy the logged sets were needs a 1RM.** It uses the current one, so changing it changes earlier weeks too.
+- **Sets that only go by the reps left have no intensity or INOL.** Weeks with such sets are marked, because they are harder than their INOL.
+- **The app shows INOL without judging it.** The usual limits are one coach's rules of thumb, and the guide next to the charts says so.
+- **Suggested values are never warnings.** The guide says so where no tested value exists. Its texts are in `src/components/guides.tsx`.
+- **Workouts after the last logged one don't count as missed.**
+- **A report calls changes under 5% unclear.** Estimated 1RMs aren't exact enough for less. "Going up" in emerging strategies asks for less, because it only decides whether to repeat the week.
+- **What a report suggests is our reasoning**, in `src/lib/report.ts`. It can't prove that the plan caused the result.
 - **How weeks are decided is chosen once.** A saved program keeps its method. A new program made from it can use the other one.
 - **"Train" opens the workout after the last logged one**, or the last logged one if it isn't finished. Skipped workouts before it stay skipped.
 - **An unfinished new program is kept in the browser tab** until it is saved or the tab is closed.
