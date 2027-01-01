@@ -27,6 +27,7 @@ The browser only talks to this server, which passes requests under `/api` on to 
 - **Emerging strategies:** instead of planning every week, repeat one until your lifts stop going up. The program page shows the estimated 1RMs and suggests when to repeat the week, take an easier one, or start a new block. Nothing is added until you tap it.
 - **Cardio:** log a session with its activity, minutes, and whether it was easy or hard. The page adds up the last eight weeks, next to the 150 minutes a week that the [World Health Organization](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/) recommends as a minimum.
 - **Mobility:** pick positions such as ankles or overhead, each with an assisted, bodyweight or loaded drill after the lifts. Tick drills off with one tap. A Mobility view in the diagrams shows the minutes a week for each position and muscle.
+- **Maxes:** save the 1RMs you test, and follow each lift over time. The page compares every test with what the app would have estimated the day before, and your lifts with each other, such as the snatch with the clean and jerk.
 - **History:** everything logged for an exercise, in every program.
 - **What it trains:** a body map, a radar chart, a table and week-by-week bars show the sets for each muscle, and whether they train max strength, max power, hypertrophy or strength endurance. They change while a program is being made. A saved program can also show only the logged sets.
 - **Exercises:** search the exercise list, add to it, and change which muscles an exercise trains.
@@ -39,6 +40,8 @@ Some behaviour to know about:
 - **1RMs belong to the exercise, not the program.** They are the same in every program. Changing one changes the kilos shown for every week, but not what was logged.
 - **Kilos are worked out when shown.** Sets that only go by reps left have no percentage, and so no kilos. After a top set, the weight of backoff sets follows what was logged instead of the 1RM.
 - **Estimated 1RMs never replace the ones you entered.** A button next to each field fills in the estimate, and it still has to be saved.
+- **A tested 1RM doesn't change the kilos in your plan by itself.** A button on the Maxes page does that.
+- **The ratios between lifts have no goal to reach.** They show what some groups of elite weightlifters had, one of them with only 13 people.
 - **A hard minute of cardio counts as two easy ones**, as in the World Health Organization's advice. Weeks start on Monday. The 150 minutes are a reference, not a goal the app sets.
 - **Cardio doesn't change any program.** It isn't in the muscle diagrams either, because minutes don't translate into sets for a muscle.
 - **The suggested cardio activities are one list**, `ACTIVITIES` in `src/lib/cardio.ts`. Any other name can be typed, and is suggested from then on.

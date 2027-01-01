@@ -315,6 +315,64 @@ export interface EstimatedOneRepMax {
   performed_on: string
 }
 
+/** A 1RM that the user tested by lifting it. */
+export interface OneRepMaxTest {
+  id: number
+  exercise: string
+  performed_on: string
+  weight_kg: number
+}
+
+export type NewOneRepMaxTest = Omit<OneRepMaxTest, 'id'>
+
+/** A test next to what the app would have estimated the day before. */
+export interface ComparedTest extends OneRepMaxTest {
+  /** `null` without a usable top set in the 4 weeks before the test. */
+  estimate: EstimatedOneRepMax | null
+  /** How far the estimate is above the test. Negative when it was too low. */
+  difference_percent: number | null
+}
+
+/** How close the estimates were to the tests. */
+export interface Accuracy {
+  tests: number
+  average_error_percent: number
+  /** With too high and too low cancelling out. Negative when they are too low. */
+  average_difference_percent: number
+}
+
+export interface LiftBenchmark {
+  exercise: string
+  /** Oldest first, and at least one. */
+  tests: ComparedTest[]
+  accuracy: Accuracy | null
+}
+
+/** One lift as a percentage of another, from the latest test of each. */
+export interface LiftRatio {
+  lift: string
+  compared_with: string
+  /** `null` until both are tested. */
+  percent: number | null
+  lift_test: OneRepMaxTest | null
+  compared_with_test: OneRepMaxTest | null
+  days_apart: number | null
+  /** What it was in a group of athletes, which isn't a target. */
+  reference: {
+    men_percent: number
+    women_percent: number
+    athletes: number
+    group: string
+    source: string
+  }
+}
+
+export interface Benchmarks {
+  lifts: LiftBenchmark[]
+  accuracy: Accuracy | null
+  ratios: LiftRatio[]
+}
+
 export type LiftState = 'too_early' | 'progressing' | 'stalled'
 
 export interface LiftWeek {
@@ -513,6 +571,15 @@ export const setOneRepMax = (exercise: string, weight_kg: number) =>
 
 export const deleteOneRepMax = (exercise: string) =>
   request<void>('DELETE', `/api/one-rep-maxes${query('exercise', exercise)}`)
+
+export const getBenchmarks = () => request<Benchmarks>('GET', '/api/benchmarks')
+
+/** Saves a tested 1RM. It replaces one of the same exercise on the same day. */
+export const logMaxTest = (test: NewOneRepMaxTest) =>
+  request<OneRepMaxTest>('PUT', '/api/one-rep-max-tests', test)
+
+export const deleteMaxTest = (id: number) =>
+  request<void>('DELETE', `/api/one-rep-max-tests/${id}`)
 
 export const deleteRegularSets = (id: number) =>
   request<void>('DELETE', `/api/regular-sets/${id}`)
