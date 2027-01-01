@@ -6,6 +6,7 @@ import { NewBlockPage } from './pages/NewBlockPage.tsx'
 import { NewProgramPage } from './pages/NewProgramPage.tsx'
 import { ProgramPage } from './pages/ProgramPage.tsx'
 import { ProgramsPage } from './pages/ProgramsPage.tsx'
+import { ReportPage } from './pages/ReportPage.tsx'
 import { WorkoutPage } from './pages/WorkoutPage.tsx'
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
           <Route path="programs/new" element={<NewProgramPage />} />
           <Route path="programs/:id/new-block" element={<NewBlockPage />} />
           <Route path="programs/:id" element={<ProgramPage />} />
+          <Route path="programs/:id/report" element={<ReportPage />} />
           <Route path="programs/:id/weeks/:week/:day" element={<WorkoutPage />} />
           <Route path="cardio" element={<CardioPage />} />
           <Route path="history" element={<HistoryPage />} />

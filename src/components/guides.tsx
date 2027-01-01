@@ -223,3 +223,66 @@ export const ADHERENCE_NOTES = (
     </li>
   </ul>
 )
+
+export const REPORT_GUIDE: Metric[] = [
+  {
+    name: 'Was it done?',
+    about:
+      'The planned sets that you logged, and the weight you lifted in all sets and reps, as a share of the plan. The weight needs a 1RM and a planned percentage.',
+    aim: (
+      <>
+        We found no tested limit. Below 80%, the report doesn&rsquo;t judge the plan, which is our
+        choice. Sets and weight are both here because showing up isn&rsquo;t everything: in{' '}
+        <a href="https://pubmed.ncbi.nlm.nih.gov/31436734/">a study of cancer patients</a>, 80% of
+        sessions were attended, but 85% of people had to do less in some of them.
+      </>
+    ),
+    evidence: 'none',
+  },
+  {
+    name: 'Was it as hard as planned?',
+    about: 'The logged RPE minus the target, on average. It takes at least three.',
+    aim: (
+      <>
+        Less than 1 off counts as planned, because people misjudge the reps they have left by{' '}
+        <a href="https://sportrxiv.org/index.php/server/preprint/view/67">about 1 on average</a>.
+      </>
+    ),
+    evidence: 'limited',
+  },
+  {
+    name: 'Did you get stronger?',
+    about:
+      'The estimated 1RM in the last two weeks with a top set, compared with the first two. It takes at least four weeks.',
+    aim: (
+      <>
+        From 5% on, the report calls a change clear. Even tested 1RMs typically vary by{' '}
+        <a href="https://pubmed.ncbi.nlm.nih.gov/32681399/">about 4%</a> from one test to the next.
+        We worked out the 5% from that with{' '}
+        <a href="https://statistics.sportsci.org/resource/stats/Hopkins_SportsMed_rely_00.pdf">
+          a rule from a sports statistician
+        </a>
+        , but it isn&rsquo;t tested for estimates from RPE. A smaller gain can still be real.
+      </>
+    ),
+    evidence: 'limited',
+  },
+]
+
+export const REPORT_NOTES = (
+  <ul>
+    <li>
+      The report can&rsquo;t prove that the plan caused the result. Sleep, food and stress matter
+      too.
+    </li>
+    <li>
+      Weights are compared using your current 1RM. If you changed it after the block began, they
+      look lighter or heavier than they were. Such lifts are marked.
+    </li>
+    <li>
+      &ldquo;Going up&rdquo; in emerging strategies reacts to smaller changes than this report,
+      because it only decides whether to repeat the week.
+    </li>
+    <li>Extra sets don&rsquo;t make up for missing ones, but their weight counts.</li>
+  </ul>
+)

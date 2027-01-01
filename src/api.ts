@@ -395,6 +395,54 @@ export interface Progress {
   lifts: LiftProgress[]
 }
 
+/** What was done of one lift or of all of them, compared with the plan. */
+export interface ReportedWork extends Omit<LiftAdherence, 'exercise'> {
+  /**
+   * Sets times reps times weight, in percent of the planned amount. `null` without a 1RM,
+   * or when the plan has no percentages.
+   */
+  volume_percent: number | null
+  weights_compared: number
+  /** How many of them were clearly lighter than planned. */
+  lighter: number
+  /** How many RPEs were at least 1 above the target, and at least 1 below it. */
+  harder: number
+  easier: number
+}
+
+export interface LiftReport extends ReportedWork {
+  exercise: string
+  /** The 1RM was entered or changed after the block began. */
+  is_one_rep_max_newer: boolean
+  /** `null` without a top set that gives an estimate. */
+  strength: {
+    weeks: { week: number; estimated_one_rep_max_kg: number }[]
+    /** The averages of the first and last two weeks. `null` with fewer than four. */
+    first_kg: number | null
+    last_kg: number | null
+    change_percent: number | null
+    outcome: 'up' | 'unclear' | 'down' | null
+    /** The reps of the top sets changed too, which makes the estimates hard to compare. */
+    is_other_reps: boolean
+  } | null
+}
+
+/** How a block went. A program with planned weeks is one block. */
+export interface BlockReport extends ReportedWork {
+  number: number
+  first_week: number
+  last_week: number
+  /** If not, only workouts up to the last logged one count. */
+  is_finished: boolean
+  workouts: number
+  missed_workouts: { week: number; day: Day }[]
+  /** Enough was done to judge the plan by its result. */
+  is_followed: boolean
+  effort: 'unknown' | 'easier' | 'as_planned' | 'harder'
+  result: 'unknown' | 'up' | 'unclear' | 'mixed' | 'down'
+  lifts: LiftReport[]
+}
+
 /** The choices that apply everywhere in the app. */
 export interface Settings {
   weight_increment_kg: number
@@ -476,6 +524,10 @@ export const getProgramCoverage = (id: string) =>
 
 export const getAdherence = (id: string) =>
   request<Adherence>('GET', `/api/programs/${id}/adherence`)
+
+/** The blocks of a program that have logs, oldest first. */
+export const getReport = (id: string) =>
+  request<{ blocks: BlockReport[] }>('GET', `/api/programs/${id}/report`)
 
 export const listPrograms = () => request<ProgramSummary[]>('GET', '/api/programs')
 

@@ -67,6 +67,13 @@ export function ProgramPage() {
       ) : (
         !isEmerging && <p>The last workout of this program is logged.</p>
       )}
+      {data.topSets.length + data.regularSets.length > 0 && (
+        <p>
+          <Link to={`/programs/${id}/report`}>
+            {next || isEmerging ? 'How it is going so far' : 'How it went'}
+          </Link>
+        </p>
+      )}
       {isEmerging && (
         <BlockPanel
           key={saved.program.weeks.length}
