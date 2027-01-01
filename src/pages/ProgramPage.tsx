@@ -2,11 +2,21 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { SavedProgram, Workout } from '../api.ts'
-import { deleteProgram, getProgramCoverage, getProgramWithLogs, renameProgram } from '../api.ts'
+import {
+  deleteProgram,
+  getAdherence,
+  getProgramCoverage,
+  getProgramReview,
+  getProgramWithLogs,
+  renameProgram,
+} from '../api.ts'
+import { AdherencePanel } from '../components/AdherencePanel.tsx'
 import { BlockPanel } from '../components/BlockPanel.tsx'
 import { CoveragePanel } from '../components/CoveragePanel.tsx'
+import { HeavinessPanel } from '../components/HeavinessPanel.tsx'
 import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
+import { ReviewPanel } from '../components/ReviewPanel.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import { capitalize } from '../lib/format.ts'
 import { liftsWithPercents } from '../lib/oneRepMax.ts'
@@ -21,7 +31,11 @@ export function ProgramPage() {
   const { data, error, update } = useLoad(id, () => getProgramWithLogs(id))
   const maxes = useOneRepMaxes()
   const weekCount = data?.saved.program.weeks.length
-  const coverage = useLoad(`${id} ${weekCount}`, () => getProgramCoverage(id))
+  // The logged sets are as heavy as the 1RMs say.
+  const coverage = useLoad(`${id} ${weekCount} ${JSON.stringify(maxes.data)}`, () =>
+    getProgramCoverage(id),
+  )
+  const adherence = useLoad(id, () => getAdherence(id))
   if (!data) return <Loading error={error} />
 
   const { saved } = data
@@ -73,8 +87,30 @@ export function ProgramPage() {
         maxes={maxes.data}
         workoutAction={workoutLink}
       />
+      <h2>Review of the design</h2>
+      <ReviewPanel
+        key={id}
+        program={id}
+        designKey={`${id} ${weekCount}`}
+        load={(goal) => getProgramReview(id, goal)}
+      />
       <h2>What it trains</h2>
       {coverage.data ? <CoveragePanel {...coverage.data} /> : <Loading error={coverage.error} />}
+      <h2>How heavy it is</h2>
+      {coverage.data ? (
+        <HeavinessPanel
+          planned={coverage.data.planned.heaviness}
+          done={coverage.data.done.heaviness}
+        />
+      ) : (
+        <Loading error={coverage.error} />
+      )}
+      <h2>Plan against reality</h2>
+      {adherence.data ? (
+        <AdherencePanel adherence={adherence.data} />
+      ) : (
+        <Loading error={adherence.error} />
+      )}
       <ManageProgram
         saved={saved}
         onRename={(name) => update((data) => ({ ...data, saved: { ...data.saved, name } }))}

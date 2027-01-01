@@ -20,7 +20,11 @@ import {
 import { plural } from '../lib/format.ts'
 import { POSITIONS, POSITION_NAMES, hasMobility } from '../lib/mobility.ts'
 import { BodyMap } from './BodyMap.tsx'
+import { GuidedPanel } from './GuidedPanel.tsx'
+import { COVERAGE_GUIDE, COVERAGE_NOTES } from './guides.tsx'
+import { PlanFilters } from './PlanFilters.tsx'
 import { Radar } from './Radar.tsx'
+import { WeekColumns } from './WeekColumns.tsx'
 
 // Muscles that are often trained together are next to each other. A muscle between two
 // without sets becomes a thin spike, which is easy to miss.
@@ -94,37 +98,15 @@ export function CoveragePanel({ planned, done }: Props) {
           `${setsNumber(sets)}/\u200b${setsNumber(planned)}`
 
   return (
-    <div className="card coverage">
-      <div className="coverage-filters">
-        {done && (
-          <div className="segments" role="group" aria-label="Planned or done">
-            <button type="button" aria-pressed={!isDone} onClick={() => setShowsDone(false)}>
-              Planned
-            </button>
-            <button type="button" aria-pressed={isDone} onClick={() => setShowsDone(true)}>
-              Done
-            </button>
-          </div>
-        )}
-        {source.weeks.length > 1 && (
-          <select
-            aria-label="Weeks to show"
-            value={week ?? ''}
-            onChange={({ target }) =>
-              setChosenWeek(target.value === '' ? undefined : Number(target.value))
-            }
-          >
-            <option value="">
-              {isDone ? 'Average of the logged weeks' : 'Average of all weeks'}
-            </option>
-            {source.weeks.map((_, index) => (
-              <option key={index} value={index + 1}>
-                Week {index + 1}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+    <GuidedPanel id="coverage" metrics={[COVERAGE_GUIDE[view]]} notes={COVERAGE_NOTES}>
+      <PlanFilters
+        weekCount={source.weeks.length}
+        week={week}
+        onWeek={setChosenWeek}
+        allWeeks={isDone ? 'Average of the logged weeks' : 'Average of all weeks'}
+        isDone={isDone}
+        onDone={done && setShowsDone}
+      />
 
       {!shown ? (
         <p>Nothing is logged yet. Log a workout to see what it trained.</p>
@@ -308,11 +290,10 @@ export function CoveragePanel({ planned, done }: Props) {
           planned={planned}
           done={isDone ? done : undefined}
           week={week}
-          onWeek={(number) => setChosenWeek(number === week ? undefined : number)}
+          onWeek={setChosenWeek}
         />
       )}
-      <HowSetsCount />
-    </div>
+    </GuidedPanel>
   )
 }
 
@@ -320,7 +301,7 @@ interface WeekBarsProps {
   planned: WeeksCoverage
   done?: WeeksCoverage
   week?: number
-  onWeek: (week: number) => void
+  onWeek: (week?: number) => void
 }
 
 const BAR_QUALITIES = QUALITIES.filter((quality) => quality !== 'sets')
@@ -332,7 +313,6 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
     1,
     ...all.flatMap(({ total }) => BAR_QUALITIES.map((quality) => total[quality])),
   )
-  const hasNumbers = planned.weeks.length <= 8
   const height = (sets: number) => ({ height: `${(sets / highest) * 100}%` })
   return (
     <section className="week-bars" aria-label="Sets in each week">
@@ -342,85 +322,27 @@ function WeekBars({ planned, done, week, onWeek }: WeekBarsProps) {
         {done && ' The pale bars are what was planned.'}
       </p>
       {BAR_QUALITIES.map((quality) => (
-        <div key={quality}>
-          <h4>{QUALITY_NAMES[quality]}</h4>
-          <div className="bars">
-            {planned.weeks.map(({ total }, index) => {
-              const number = index + 1
-              const plannedSets = total[quality]
-              const sets = done ? done.weeks[index].total[quality] : plannedSets
-              const label = done
-                ? `${setsNumber(sets)} of ${setsNumber(plannedSets)}`
-                : setsNumber(sets)
-              return (
-                <button
-                  key={number}
-                  type="button"
-                  aria-pressed={number === week}
-                  aria-label={`Week ${number}: ${label} sets`}
-                  title={`Week ${number}: ${label} sets`}
-                  onClick={() => onWeek(number)}
-                >
-                  {hasNumbers && <span>{setsNumber(sets)}</span>}
-                  <span className="track">
-                    {done && <span className="bar pale" style={height(plannedSets)} />}
-                    <span className="bar" style={height(sets)} />
-                  </span>
-                  {hasNumbers && <span className="muted">{number}</span>}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <WeekColumns
+          key={quality}
+          title={QUALITY_NAMES[quality]}
+          week={week}
+          onWeek={onWeek}
+          columns={planned.weeks.map(({ total }, index) => {
+            const plannedSets = total[quality]
+            const sets = done ? done.weeks[index].total[quality] : plannedSets
+            return {
+              text: setsNumber(sets),
+              label: `${setsNumber(sets)}${done ? ` of ${setsNumber(plannedSets)}` : ''} sets`,
+              marks: (
+                <>
+                  {done && <span className="bar pale" style={height(plannedSets)} />}
+                  <span className="bar" style={height(sets)} />
+                </>
+              ),
+            }
+          })}
+        />
       ))}
     </section>
-  )
-}
-
-function HowSetsCount() {
-  return (
-    <details>
-      <summary>How sets are counted</summary>
-      <ul>
-        <li>
-          A set counts as one for the muscles an exercise trains directly, and as half for those
-          that only assist. This{' '}
-          <a href="https://sportrxiv.org/index.php/server/preprint/view/460">
-            fitted the research best
-          </a>{' '}
-          for muscle growth and strength.
-        </li>
-        <li>
-          <strong>Max strength:</strong>{' '}
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">1 to 5 reps at 80% of the 1RM or more</a>.
-        </li>
-        <li>
-          <strong>Max power:</strong> every set of a competition or max power exercise. They still
-          build some strength and muscle, which isn&rsquo;t shown.
-        </li>
-        <li>
-          <strong>Hypertrophy:</strong> 5 reps or more, with at most 5 left, and all volume
-          dropsets. Growth{' '}
-          <a href="https://sportrxiv.org/index.php/server/preprint/view/295">
-            increases gradually closer to failure
-          </a>
-          , so this limit is a simplification.
-        </li>
-        <li>
-          <strong>Strength endurance:</strong> 15 reps or more, with at most 5 left. The{' '}
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">evidence is mixed</a> on
-          whether long sets build it better than heavy ones.
-        </li>
-        <li>
-          One set can train two qualities, such as hypertrophy together with max strength or
-          strength endurance.
-        </li>
-        <li>
-          <strong>Mobility:</strong> the minutes of its drills, for one side only. They never count
-          as sets. Lifts that also train a position aren&rsquo;t included.
-        </li>
-        <li>The shades only compare muscles. They aren&rsquo;t targets.</li>
-      </ul>
-    </details>
   )
 }

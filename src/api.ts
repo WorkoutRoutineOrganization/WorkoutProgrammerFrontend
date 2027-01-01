@@ -213,6 +213,89 @@ export interface WeeksCoverage {
   weeks: Coverage[]
   /** Exercises that have no muscles in the exercise list. */
   not_counted: string[]
+  /** How heavy each lift is, for each week. */
+  heaviness: LiftHeaviness[][]
+}
+
+/** How heavy a lift is in one week. Only sets with a percentage of the 1RM are included. */
+export interface LiftHeaviness {
+  exercise: string
+  reps: number
+  /** `null` without any reps. */
+  average_percent: number | null
+  reps_at_80: number
+  /** These are also in `reps_at_80`. */
+  reps_at_90: number
+  /** The reps divided by 100 minus the percentage, added up over the sets. */
+  inol: number
+  /** Only the workouts with some INOL. */
+  workouts: { day: Day; inol: number }[]
+  /** Sets that aren't included, because the plan has no percentage for them. */
+  sets_without_percent: number
+  /** Logged sets that aren't included, because the lift has no 1RM. */
+  sets_without_one_rep_max: number
+}
+
+/** How the logs of a lift compare with the plan in one week. */
+export interface LiftAdherence {
+  exercise: string
+  planned_sets: number
+  /** Never more than planned. */
+  sets_done: number
+  extra_sets: number
+  /** They may have been skipped or not written down. */
+  sets_not_logged: number
+  /** The logged RPE minus the target, on average, or `null` without any. */
+  rpe_difference: number | null
+  rpe_count: number
+}
+
+export interface Adherence {
+  /** The last one with a log, or `null` if nothing is logged. */
+  last_workout: { week: number; day: Day } | null
+  /** Up to the last workout. Later ones aren't due yet. */
+  weeks: LiftAdherence[][]
+  off_target: OffTarget[]
+}
+
+/** A lift whose latest logged RPEs were all too high or all too low. */
+export interface OffTarget {
+  exercise: string
+  rpe_difference: number
+  /** How many workouts that is the average of. */
+  workouts: number
+  /** How the top sets compared with the plan, or `null` if that isn't known. */
+  work: 'less' | 'as_planned' | 'more' | null
+  /** Speed and technique limit the lift, so it shouldn't be taken to failure. */
+  is_fast: boolean
+}
+
+/** What a whole program is for. */
+export type ProgramGoal = 'strength' | 'hypertrophy' | 'weightlifting'
+
+export interface ReviewComment {
+  /** What was checked, such as `order`. */
+  topic: string
+  kind: 'fits' | 'question'
+  title: string
+  text: string
+  /** How well it is supported. */
+  basis: 'studies' | 'limited' | 'coach'
+  sources: { title: string; url: string }[]
+}
+
+/** What fits a program's goal, and what to question. */
+export interface ProgramReview {
+  goal: ProgramGoal
+  /** The goal that the program seems to have. */
+  suggested_goal: ProgramGoal
+  /** The numbers of the weeks that were reviewed. */
+  weeks: number[]
+  comments: ReviewComment[]
+  /** Exercises that aren't in the exercise list. */
+  not_reviewed: string[]
+  /** Exercises in the list that have no muscles there. */
+  without_muscles: string[]
 }
 
 export interface ProgramCoverage {
@@ -418,6 +501,18 @@ export const coverProgram = (settings: ProgramSettings) =>
 
 export const getProgramCoverage = (id: string) =>
   request<ProgramCoverage>('GET', `/api/programs/${id}/coverage`)
+
+const goalQuery = (goal?: ProgramGoal) => (goal ? query('goal', goal) : '')
+
+/** Reviews a program's design, without saving it. */
+export const reviewProgram = (settings: ProgramSettings, goal?: ProgramGoal) =>
+  request<ProgramReview>('POST', `/api/program/review${goalQuery(goal)}`, settings)
+
+export const getProgramReview = (id: string, goal?: ProgramGoal) =>
+  request<ProgramReview>('GET', `/api/programs/${id}/review${goalQuery(goal)}`)
+
+export const getAdherence = (id: string) =>
+  request<Adherence>('GET', `/api/programs/${id}/adherence`)
 
 export const listPrograms = () => request<ProgramSummary[]>('GET', '/api/programs')
 
