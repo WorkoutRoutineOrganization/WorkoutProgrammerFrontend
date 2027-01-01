@@ -15,10 +15,21 @@ The browser only talks to this server, which passes requests under `/api` on to 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the app and updates it while you edit |
-| `npm test` | Runs the tests |
+| `npm test` | Runs the tests of the logic in `src/lib` |
+| `npm run e2e` | Builds the app and tests it in a browser, as described below |
 | `npm run lint` | Looks for common mistakes |
 | `npm run build` | Checks the types and builds the app into `dist` |
 | `npm run preview` | Serves what was built |
+
+### Browser tests
+`npm run e2e` creates, saves and logs programs in a real browser, against the real API. Each test gets its own API with an empty, temporary database, so your `workouts.db` is never touched.
+
+It needs [Rust](https://rustup.rs) and the WorkoutProgrammer repository next to this folder. Set the `API_FOLDER` environment variable if it is elsewhere. Run `npx playwright install chromium` once to get the browser.
+
+- `npm run e2e -- workouts` runs only the tests in `e2e/workouts.spec.ts`, and `npm run e2e -- --headed` shows the browser.
+- After a failure, `npx playwright show-report` shows every step with pictures.
+- The expected sets, reps and percentages are typed in from the tables in the API's README. Changing a training rule means changing them too.
+- They run in Chromium with the screen of a phone, and the main path also with that of a computer. Safari and Firefox aren't tested.
 
 ## What it does
 - **Programs:** create a program from weeks and exercises, look at the result, and save it. Saved programs can be renamed, deleted, or used as the start of a new one.
@@ -55,3 +66,4 @@ Some behaviour to know about:
 - `src/pages`: one file for each page
 - `src/components`: the parts that pages are made of
 - `src/lib`: logic without any display, and its tests
+- `e2e`: the browser tests. `app.ts` starts the API and the app for each test.
