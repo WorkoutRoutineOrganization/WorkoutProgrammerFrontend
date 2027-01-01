@@ -6,6 +6,7 @@ import {
   deleteProgram,
   getAdherence,
   getProgramCoverage,
+  getProgramReview,
   getProgramWithLogs,
   renameProgram,
 } from '../api.ts'
@@ -15,6 +16,7 @@ import { CoveragePanel } from '../components/CoveragePanel.tsx'
 import { HeavinessPanel } from '../components/HeavinessPanel.tsx'
 import { OneRepMaxes } from '../components/OneRepMaxes.tsx'
 import { ProgramWeeks } from '../components/ProgramWeeks.tsx'
+import { ReviewPanel } from '../components/ReviewPanel.tsx'
 import { ErrorText, Loading } from '../components/Status.tsx'
 import { capitalize } from '../lib/format.ts'
 import { liftsWithPercents } from '../lib/oneRepMax.ts'
@@ -84,6 +86,13 @@ export function ProgramPage() {
         onWeek={(week) => setParams({ week: `${week}` }, { replace: true })}
         maxes={maxes.data}
         workoutAction={workoutLink}
+      />
+      <h2>Review of the design</h2>
+      <ReviewPanel
+        key={id}
+        program={id}
+        designKey={`${id} ${weekCount}`}
+        load={(goal) => getProgramReview(id, goal)}
       />
       <h2>What it trains</h2>
       {coverage.data ? <CoveragePanel {...coverage.data} /> : <Loading error={coverage.error} />}

@@ -1251,6 +1251,45 @@ form .fields input::placeholder {
   margin-top: 0.4rem;
 }
 
+/* The review of a program's design */
+
+.review {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.review-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.review ul {
+  list-style: none;
+  padding: 0;
+}
+
+.review section > ul > li {
+  margin-top: 1rem;
+}
+
+.review section > ul > li:has(details) {
+  margin-top: 0;
+}
+
+.review .aim > p {
+  max-width: 42rem;
+}
+
+.basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
 @media (min-width: 56rem) {
   .guided.open {
     grid-template-columns: minmax(0, 1fr) 16rem;

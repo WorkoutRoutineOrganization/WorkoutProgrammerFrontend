@@ -8,6 +8,7 @@ import { FOLLOWED_INTENSITIES, newExercise, toSettings, withMethod } from '../li
 import { INTENSITY_NAMES, capitalize } from '../lib/format.ts'
 import { trainingDays } from '../lib/mobility.ts'
 import { forgetDraft, keepDraft, keptDraft } from '../lib/keptDraft.ts'
+import { moveGoal } from '../lib/review.ts'
 import { useAction } from '../lib/useAction.ts'
 import { useOneRepMaxes } from '../lib/useOneRepMaxes.ts'
 import { ExerciseEditor } from './ExerciseEditor.tsx'
@@ -230,8 +231,11 @@ export function ProgramForm({ draftKey, start, notes, block }: FormProps) {
         </fieldset>
       </form>
       <ErrorText>{error}</ErrorText>
-      <LiveCoverage settings={toSettings(draft)} />
-      {preview && <Preview {...preview} block={block} onSaved={() => forgetDraft(draftKey)} />}
+      <LiveCoverage key={draftKey} settings={toSettings(draft)} draft={`draft:${draftKey}`} />
+      {preview && <Preview {...preview} block={block} onSaved={(id) => {
+            forgetDraft(draftKey)
+            moveGoal(`draft:${draftKey}`, `${id}`)
+          }} />}
     </>
   )
 }
@@ -240,7 +244,7 @@ interface PreviewProps {
   program: Program
   settings: ProgramSettings
   block?: BlockPlace
-  onSaved: () => void
+  onSaved: (id: number) => void
 }
 
 function Preview({ program, settings, block, onSaved }: PreviewProps) {
@@ -263,7 +267,7 @@ function Preview({ program, settings, block, onSaved }: PreviewProps) {
       const saved = block
         ? await addWeek(block.programId, block.weekCount, { next: 'new_block', settings })
         : await saveProgram(name, settings)
-      onSaved()
+      onSaved(saved.id)
       navigate(`/programs/${saved.id}`)
     })
   }

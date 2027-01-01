@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
 import type { ProgramSettings, WeeksCoverage } from '../api.ts'
-import { coverProgram } from '../api.ts'
+import { coverProgram, reviewProgram } from '../api.ts'
 import { errorMessage } from '../lib/useLoad.ts'
 import { onTrainingDays } from '../lib/mobility.ts'
 import { CoveragePanel } from './CoveragePanel.tsx'
 import { HeavinessPanel } from './HeavinessPanel.tsx'
+import { ReviewPanel } from './ReviewPanel.tsx'
 
-/** What a program trains while it is being made, without the unfinished exercises. */
-export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
+/**
+ * What a program trains while it is being made, and a review of it, without the unfinished
+ * exercises. `draft` tells unfinished programs apart.
+ */
+export function LiveCoverage({ settings, draft }: { settings: ProgramSettings; draft: string }) {
   const exercises = settings.exercises.filter(({ name, days }) => name.trim() && days.length > 0)
   const mobility = onTrainingDays(settings.mobility ?? [], exercises).filter(
     ({ days }) => days.length > 0,
   )
   const key = exercises.length > 0 ? JSON.stringify({ ...settings, exercises, mobility }) : undefined
-  const [coverage, setCoverage] = useState<WeeksCoverage>()
+  const [coverage, setCoverage] = useState<{ key: string; data: WeeksCoverage }>()
   const [error, setError] = useState('')
 
   // The last diagrams stay while new ones are loading.
@@ -24,7 +28,7 @@ export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
       try {
         const loaded = await coverProgram(JSON.parse(key))
         if (!isCurrent) return
-        setCoverage(loaded)
+        setCoverage({ key, data: loaded })
         setError('')
       } catch (error) {
         if (isCurrent) setError(errorMessage(error))
@@ -46,9 +50,15 @@ export function LiveCoverage({ settings }: { settings: ProgramSettings }) {
       ) : (
         coverage && (
           <>
-            <CoveragePanel planned={coverage} />
+            <CoveragePanel planned={coverage.data} />
             <h2>How heavy it is so far</h2>
-            <HeavinessPanel planned={coverage.heaviness} />
+            <HeavinessPanel planned={coverage.data.heaviness} />
+            <h2>Review so far</h2>
+            <ReviewPanel
+              program={draft}
+              designKey={coverage.key}
+              load={(goal) => reviewProgram(JSON.parse(coverage.key), goal)}
+            />
           </>
         )
       )}

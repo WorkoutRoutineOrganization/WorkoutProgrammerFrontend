@@ -270,6 +270,34 @@ export interface OffTarget {
   is_fast: boolean
 }
 
+/** What a whole program is for. */
+export type ProgramGoal = 'strength' | 'hypertrophy' | 'weightlifting'
+
+export interface ReviewComment {
+  /** What was checked, such as `order`. */
+  topic: string
+  kind: 'fits' | 'question'
+  title: string
+  text: string
+  /** How well it is supported. */
+  basis: 'studies' | 'limited' | 'coach'
+  sources: { title: string; url: string }[]
+}
+
+/** What fits a program's goal, and what to question. */
+export interface ProgramReview {
+  goal: ProgramGoal
+  /** The goal that the program seems to have. */
+  suggested_goal: ProgramGoal
+  /** The numbers of the weeks that were reviewed. */
+  weeks: number[]
+  comments: ReviewComment[]
+  /** Exercises that aren't in the exercise list. */
+  not_reviewed: string[]
+  /** Exercises in the list that have no muscles there. */
+  without_muscles: string[]
+}
+
 export interface ProgramCoverage {
   planned: WeeksCoverage
   /** Only the logged sets. */
@@ -473,6 +501,15 @@ export const coverProgram = (settings: ProgramSettings) =>
 
 export const getProgramCoverage = (id: string) =>
   request<ProgramCoverage>('GET', `/api/programs/${id}/coverage`)
+
+const goalQuery = (goal?: ProgramGoal) => (goal ? query('goal', goal) : '')
+
+/** Reviews a program's design, without saving it. */
+export const reviewProgram = (settings: ProgramSettings, goal?: ProgramGoal) =>
+  request<ProgramReview>('POST', `/api/program/review${goalQuery(goal)}`, settings)
+
+export const getProgramReview = (id: string, goal?: ProgramGoal) =>
+  request<ProgramReview>('GET', `/api/programs/${id}/review${goalQuery(goal)}`)
 
 export const getAdherence = (id: string) =>
   request<Adherence>('GET', `/api/programs/${id}/adherence`)

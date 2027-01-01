@@ -1,16 +1,8 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
+import type { Evidence } from '../lib/evidence.ts'
+import { EVIDENCE_TEXTS } from '../lib/evidence.ts'
 import { useKeptChoice } from '../lib/kept.ts'
-
-/** How well a suggested value is supported. */
-export type Evidence = 'studies' | 'limited' | 'coach' | 'none'
-
-const EVIDENCE_TEXTS: Record<Evidence, string> = {
-  studies: 'Supported by studies',
-  limited: 'Limited evidence',
-  coach: 'Coaching rule of thumb',
-  none: 'No tested target',
-}
 
 /** What a metric means, and what to aim for. */
 export interface Metric {
